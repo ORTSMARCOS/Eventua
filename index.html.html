@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EVENTÚA v13" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>EVENTÚA Production Suite v13 · #EVENTOSSINLIMITES</title>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & INDUSTRIAL DARK THEME (100% OFFLINE · ZERO EXTERNAL CDNs)
+       ========================================================================= */
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --elevated: #1c2333;
+      --border: #242c3d;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --cyan: #06b6d4;
+      --cyan-dim: rgba(6, 182, 212, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      line-height: 1.4;
+    }
+    input, select, button, textarea { font-family: inherit; font-size: 16px; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    a { text-decoration: none; }
+
+    /* Layout Helpers */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
+    .main-wrap { padding-top: 14px; padding-bottom: 84px; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .grid { display: grid; gap: 10px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 640px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-md-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-md-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 920px) {
+      .grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    /* Views & Tabs */
+    .view-screen { display: none; }
+    .view-screen.active { display: block; animation: fadeIn 0.14s ease-out; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.14s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Sticky Headers */
+    .app-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 14, 20, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding-top: max(8px, env(safe-area-inset-top));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .hdr-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 0 8px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: #000; border: 1.5px solid var(--amber);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0; font-size: 15px; font-weight: 900; letter-spacing: 0.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-title span { color: var(--amber); }
+    .brand-sub { margin: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: var(--cyan); }
+
+    .ed-meta-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-bottom: 8px;
+    }
+    @media (min-width: 640px) {
+      .ed-meta-bar { grid-template-columns: 1.4fr 1fr 1.2fr 0.9fr; }
+    }
+    .ed-inp-sm {
+      width: 100%; min-height: 36px; padding: 5px 9px;
+      background: var(--elevated); color: #fff;
+      border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; font-weight: 700; outline: none;
+    }
+    .ed-inp-sm:focus { border-color: var(--amber); }
+
+    /* 6-Tab Navigation */
+    .nav-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding-bottom: 10px;
+    }
+    @media (min-width: 768px) {
+      .nav-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    .nav-btn {
+      min-height: 44px; padding: 6px;
+      border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: #cbd5e1;
+      font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; touch-action: manipulation; user-select: none;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .nav-btn:hover { color: #fff; border-color: #475569; }
+    .nav-btn.active {
+      background: var(--amber); color: #000; border-color: var(--amber);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.34);
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card-amber { border-color: rgba(245, 158, 11, 0.55); }
+    .card-cyan { border-color: rgba(6, 182, 212, 0.55); }
+    .card-green { border-color: rgba(16, 185, 129, 0.55); }
+    .card-muted { opacity: 0.56; }
+    .subcard {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    /* Panel de Trabajo de la Potencia */
+    .amp-work-panel {
+      background: linear-gradient(180deg, #101624 0%, #0b0e14 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .amp-work-panel.st-green { border-color: rgba(16, 185, 129, 0.72); box-shadow: 0 0 16px rgba(16, 185, 129, 0.1); }
+    .amp-work-panel.st-amber { border-color: rgba(245, 158, 11, 0.75); box-shadow: 0 0 16px rgba(245, 158, 11, 0.12); }
+    .amp-work-panel.st-red { border-color: rgba(239, 68, 68, 0.85); box-shadow: 0 0 18px rgba(239, 68, 68, 0.18); }
+
+    .work-hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .work-big-z { font-family: var(--font-mono); font-size: 20px; font-weight: 900; line-height: 1.1; }
+    .work-big-w { font-family: var(--font-mono); font-size: 14px; font-weight: 900; color: var(--amber); }
+
+    /* Typography & Badges */
+    .h-sec { margin: 0; font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: #fff; }
+    .h-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .mono { font-family: var(--font-mono); }
+    .lbl { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
+    .lbl-cyan { color: var(--cyan); }
+    .lbl-amber { color: var(--amber); }
+    .lbl-green { color: var(--emerald); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .b-amber { background: var(--amber-dim); color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); }
+    .b-cyan { background: var(--cyan-dim); color: #22d3ee; border-color: rgba(6, 182, 212, 0.45); }
+    .b-green { background: var(--emerald-dim); color: #34d399; border-color: rgba(16, 185, 129, 0.45); }
+    .b-red { background: var(--red-dim); color: #f87171; border-color: rgba(239, 68, 68, 0.55); }
+    .b-gray { background: var(--elevated); color: #cbd5e1; border-color: var(--border); }
+
+    /* KPI Box */
+    .kpi {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 8px; text-align: center;
+    }
+    .kpi-lbl { display: block; font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .kpi-val { display: block; font-family: var(--font-mono); font-size: 15px; font-weight: 900; margin-top: 2px; }
+    .c-amber { color: var(--amber); }
+    .c-cyan { color: var(--cyan); }
+    .c-green { color: var(--emerald); }
+    .c-red { color: var(--red); }
+
+    /* Inputs & Buttons */
+    .inp, .sel {
+      width: 100%; min-height: 44px; padding: 8px 10px;
+      background: var(--elevated); color: #fff;
+      border: 1px solid var(--border); border-radius: 9px;
+      font-size: 14px; font-weight: 700; outline: none;
+    }
+    .inp:focus, .sel:focus { border-color: var(--amber); }
+    .inp-mono { font-family: var(--font-mono); }
+    .inp-amber { border-color: rgba(245, 158, 11, 0.6); color: #fcd34d; }
+    .inp-cyan { border-color: rgba(6, 182, 212, 0.6); color: #67e8f9; }
+    .inp-green { border-color: rgba(16, 185, 129, 0.6); color: #6ee7b7; }
+
+    .btn {
+      min-height: 44px; padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--elevated); color: #fff;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      touch-action: manipulation; user-select: none; text-align: center;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-amber { background: var(--amber); color: #000; border-color: var(--amber); }
+    .btn-cyan { background: var(--cyan); color: #000; border-color: var(--cyan); }
+    .btn-green { background: var(--emerald); color: #000; border-color: var(--emerald); }
+    .btn-red { background: var(--red-dim); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .btn-red-solid { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-sm { min-height: 36px; padding: 5px 10px; font-size: 11px; }
+    .btn-sq { min-width: 40px; min-height: 40px; padding: 0; font-size: 18px; font-weight: 900; }
+
+    /* Segmented Switches */
+    .seg-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .seg-btn {
+      min-height: 38px; padding: 6px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--elevated); color: var(--muted);
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .seg-btn.on-amber { background: var(--amber); color: #000; border-color: var(--amber); }
+    .seg-btn.on-cyan { background: var(--cyan); color: #000; border-color: var(--cyan); }
+    .seg-btn.on-green { background: var(--emerald); color: #000; border-color: var(--emerald); }
+
+    /* Progress Bars */
+    .bar-track {
+      height: 14px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 999px; overflow: hidden;
+    }
+    .bar-fill { height: 100%; transition: width 0.25s ease; }
+
+    /* Event Cards (Dashboard) */
+    .ev-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .ev-card:hover { border-color: rgba(245, 158, 11, 0.55); }
+    .ev-card-title { margin: 0; font-size: 16px; font-weight: 900; color: #fff; }
+    .ev-card-meta { font-size: 12px; color: var(--muted); }
+
+    /* Picking List Rows */
+    .pick-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px; border-radius: 11px;
+      background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer; min-height: 52px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .pick-item.done { border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.09); }
+    .pick-box {
+      width: 26px; height: 26px; border-radius: 7px;
+      border: 2px solid #475569; background: var(--elevated);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 900; flex-shrink: 0;
+    }
+    .pick-item.done .pick-box { background: var(--emerald); border-color: var(--emerald); color: #000; }
+    .pick-txt { flex: 1; font-size: 13px; color: #f1f5f9; }
+    .pick-item.done .pick-txt { text-decoration: line-through; color: var(--muted); }
+    .pick-tag {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 900;
+      padding: 4px 8px; border-radius: 6px; flex-shrink: 0;
+      background: var(--elevated); color: var(--muted); border: 1px solid var(--border);
+    }
+    .pick-item.done .pick-tag { background: var(--emerald); color: #000; border-color: var(--emerald); }
+
+    /* Toast & Modals */
+    .toast {
+      position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+      z-index: 95; padding: 10px 18px; border-radius: 999px;
+      background: var(--amber); color: #000; font-size: 12px; font-weight: 900;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; max-width: 420px; width: 100%; padding: 18px;
+    }
+
+    /* Print / PDF */
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .no-print, .app-header, .toast, .modal-bg { display: none !important; }
+      #view-dashboard { display: none !important; }
+      #view-editor { display: block !important; }
+      .tab-panel { display: none !important; }
+      #tab-deposito { display: block !important; }
+      .print-only { display: block !important; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 14px; }
+      .card, .pick-item { background: #fff !important; color: #111 !important; border-color: #cbd5e1 !important; break-inside: avoid; }
+      .pick-txt, .h-sec { color: #111 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast no-print">Guardado</div>
+
+  <!-- =======================================================================
+       VISTA 1: GESTOR DE EVENTOS (PANTALLA PRINCIPAL)
+       ======================================================================= -->
+  <div id="view-dashboard" class="view-screen active">
+    <header class="app-header no-print">
+      <div class="container">
+        <div class="hdr-top">
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 100 100" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="10,16 36,16 41,33 10,33" fill="#FFFFFF"/>
+                <polygon points="10,41.5 43.5,41.5 48.5,58.5 10,58.5" fill="#FFFFFF"/>
+                <polygon points="10,67 51,67 56,84 10,84" fill="#FFFFFF"/>
+                <polygon points="36,16 52,16 62,49 72,16 88,16 68,84 56,84" fill="#f59e0b"/>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <h1 class="brand-title">EVENTÚA <span>Production Suite v13</span></h1>
+              <p class="brand-sub">#EVENTOSSINLIMITES · OFFLINE</p>
+            </div>
+          </div>
+          <div class="row">
+            <button id="btn-db-export" type="button" class="btn btn-sm">📤 Exportar Backup Completo (.json)</button>
+            <button id="btn-db-import" type="button" class="btn btn-cyan btn-sm">📥 Importar Backup (.json)</button>
+            <input id="file-db-import" type="file" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-wrap">
+      <div class="stack">
+        <div class="card card-amber stack-sm">
+          <div class="row-between">
+            <div>
+              <h2 class="h-sec">📅 Gestor de Eventos</h2>
+              <p class="h-sub">Tus eventos se guardan automáticamente en tu dispositivo sin perder datos.</p>
+            </div>
+            <button id="btn-new-event" type="button" class="btn btn-amber">+ Nuevo Evento</button>
+          </div>
+
+          <div class="grid grid-md-3" style="margin-top:4px;">
+            <input id="dash-search" type="text" class="inp" placeholder="🔍 Buscar por nombre o lugar..." style="grid-column: span 2;" />
+            <select id="dash-status-filter" class="sel">
+              <option value="Todos">Estado: Todos</option>
+              <option value="Borrador">Borrador</option>
+              <option value="Confirmado">Confirmado</option>
+              <option value="En Carga">En Carga</option>
+              <option value="Finalizado">Finalizado</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="dash-events-list" class="grid grid-md-2"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       VISTA 2: EDITOR DE EVENTO
+       ======================================================================= -->
+  <div id="view-editor" class="view-screen">
+    <header class="app-header no-print">
+      <div class="container">
+        <div class="hdr-top">
+          <div class="row">
+            <button id="btn-back-dash" type="button" class="btn btn-sm">← Eventos</button>
+            <span id="ed-power-pill" class="badge b-cyan">0.0 kW · Máx 0.0 A</span>
+          </div>
+          <div class="row">
+            <span id="ed-saved-ind" class="badge b-green">✓ Guardado</span>
+            <button id="btn-open-reset-ev" type="button" class="btn btn-red btn-sm">Resetear</button>
+          </div>
+        </div>
+
+        <!-- Datos editables del evento en cabecera -->
+        <div class="ed-meta-bar">
+          <input id="ed-name" type="text" class="ed-inp-sm" placeholder="Nombre del evento..." />
+          <input id="ed-date" type="text" class="ed-inp-sm" placeholder="Fecha..." />
+          <input id="ed-venue" type="text" class="ed-inp-sm" placeholder="Lugar / Predio..." />
+          <select id="ed-status" class="ed-inp-sm">
+            <option value="Borrador">Borrador</option>
+            <option value="Confirmado">Confirmado</option>
+            <option value="En Carga">En Carga</option>
+            <option value="Finalizado">Finalizado</option>
+          </select>
+        </div>
+
+        <!-- 6 Módulos -->
+        <nav class="nav-grid" aria-label="Módulos del Evento">
+          <button type="button" class="nav-btn active" data-tab="sonido">🔊 Sonido</button>
+          <button type="button" class="nav-btn" data-tab="luces">💡 Luces &amp; Truss</button>
+          <button type="button" class="nav-btn" data-tab="pantallas">📺 Pantallas LED</button>
+          <button type="button" class="nav-btn" data-tab="fx">✨ FX &amp; Deco</button>
+          <button type="button" class="nav-btn" data-tab="trifasico">⚡ Trifásico</button>
+          <button type="button" class="nav-btn" data-tab="deposito">📦 Depósito</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-wrap">
+
+      <!-- ===================================================================
+           MÓDULO 1: 🔊 SONIDO
+           =================================================================== -->
+      <section id="tab-sonido" class="tab-panel active">
+        <div class="stack">
+          <!-- KPIs Sonido -->
+          <div class="card card-amber stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="h-sec">🔊 Sistema de Sonido (PA)</h2>
+                <p class="h-sub">Impedancia real de trabajo, entrega RMS escalada, Multipar NL4 y consumo real</p>
+              </div>
+              <span id="snd-kpi-badge" class="badge b-green">Real: 0.0 A</span>
+            </div>
+            <div class="grid grid-4">
+              <div class="kpi"><span class="kpi-lbl">Potencias Tot.</span><span id="snd-kpi-amps" class="kpi-val c-amber">0</span></div>
+              <div class="kpi"><span class="kpi-lbl">Cajas PA</span><span id="snd-kpi-boxes" class="kpi-val">0</span></div>
+              <div class="kpi"><span class="kpi-lbl">Real en Vivo</span><span id="snd-kpi-real" class="kpi-val c-green">0.0 A</span></div>
+              <div class="kpi"><span class="kpi-lbl">Pico Teórico</span><span id="snd-kpi-peak" class="kpi-val c-cyan">0.0 A</span></div>
+            </div>
+          </div>
+
+          <!-- Consola de Sonido -->
+          <div class="card stack-sm">
+            <h2 class="h-sec">🎛️ Consola de Sonido</h2>
+            <div class="grid grid-4">
+              <div><label class="lbl">Modelo / Nombre</label><input id="con-model" type="text" class="inp" placeholder="Ej: Midas M32 / X32" /></div>
+              <div><label class="lbl">Cantidad</label><input id="con-qty" type="number" min="0" class="inp inp-mono" /></div>
+              <div><label class="lbl">Canales</label><input id="con-ch" type="number" min="0" class="inp inp-mono" /></div>
+              <div><label class="lbl">Consumo (W)</label><input id="con-w" type="number" min="0" step="10" class="inp inp-mono" /></div>
+            </div>
+          </div>
+
+          <!-- 4 Vías Principales (NOMBRES LIMPIOS SIN PREFIJOS NUMÉRICOS) -->
+          <div id="sound-ways-list" class="stack"></div>
+
+          <!-- Interruptor Multipar NL4 (4 Hilos) -->
+          <div class="card card-cyan stack-sm">
+            <div class="row-between">
+              <label class="row" style="cursor:pointer; flex:1;">
+                <input id="chk-multipar" type="checkbox" style="width:22px; height:22px; accent-color:var(--cyan);" />
+                <div>
+                  <strong style="font-size:14px; color:var(--cyan); display:block;">🔌 Cable Multipar NL4 (4 hilos) compartido para Medios + Agudos</strong>
+                  <span class="h-sub">Agrupa 2 hilos Medios (1+/1−) + 2 hilos Agudos (2+/2−) en un solo cable evitando duplicar en Depósito</span>
+                </div>
+              </label>
+              <span id="multipar-badge" class="badge b-gray">Separado</span>
+            </div>
+            <div id="multipar-info" class="subcard mono" style="display:none; font-size:12px; border-color:rgba(6,182,212,0.5);"></div>
+          </div>
+
+          <!-- Refuerzos (Delay / Frontfill / Sidefill) -->
+          <div class="card card-cyan stack-sm">
+            <h2 class="h-sec" style="color:var(--cyan);">📡 Refuerzos (Delay · Frontfill · Sidefill)</h2>
+            <div id="reinforcements-list" class="grid grid-md-3"></div>
+          </div>
+
+          <!-- Escenario / Bandas en Vivo (Live Music) -->
+          <div class="card card-green stack-sm">
+            <div class="row-between">
+              <label class="row" style="cursor:pointer; flex:1;">
+                <input id="chk-live-music" type="checkbox" style="width:22px; height:22px; accent-color:var(--emerald);" />
+                <div>
+                  <h2 class="h-sec" style="color:var(--emerald);">🎸 Escenario / Bandas en Vivo (Live Music)</h2>
+                  <p class="h-sub">Micrófonos, pies, pacheras/stageboxes, cajas directas (DI) y líneas Canon/Plug</p>
+                </div>
+              </label>
+              <span id="lm-badge" class="badge b-gray">DESACTIVADO</span>
+            </div>
+
+            <div id="lm-body" class="stack-sm" style="display:none; margin-top:6px;">
+              <div class="subcard stack-sm">
+                <span class="lbl lbl-amber">🎤 Micrófonos</span>
+                <div class="grid grid-4">
+                  <div><label class="lbl">Dinámicos / Vocales</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="micDyn" /></div>
+                  <div><label class="lbl">Inalámbricos</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="micUhf" /></div>
+                  <div><label class="lbl">Condensador</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="micCond" /></div>
+                  <div><label class="lbl">Kit Batería</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="micDrum" /></div>
+                </div>
+              </div>
+
+              <div class="grid grid-md-2">
+                <div class="subcard stack-sm">
+                  <span class="lbl lbl-cyan">🎙️ Pies de Micrófono</span>
+                  <div class="grid grid-3">
+                    <div><label class="lbl">Jirafas</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="standBoom" /></div>
+                    <div><label class="lbl">Rectos</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="standStraight" /></div>
+                    <div><label class="lbl">Cortos</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="standShort" /></div>
+                  </div>
+                </div>
+                <div class="subcard stack-sm">
+                  <span class="lbl lbl-cyan">📦 Cajas Directas (DI)</span>
+                  <div class="grid grid-2">
+                    <div><label class="lbl">DI Pasivas</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="diPassive" /></div>
+                    <div><label class="lbl">DI Activas</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="diActive" /></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="subcard stack-sm">
+                <span class="lbl lbl-amber">🎛️ Pacheras / Stageboxes</span>
+                <div class="grid grid-3">
+                  <div><label class="lbl">Modelo / Canales</label><input type="text" class="inp lm-str" data-k="snakeModel" placeholder="Ej: Digital 32ch" /></div>
+                  <div><label class="lbl">Metros</label><input type="number" min="0" step="5" class="inp inp-mono lm-num" data-k="snakeM" /></div>
+                  <div><label class="lbl">Cantidad</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="snakeQty" /></div>
+                </div>
+              </div>
+
+              <div class="subcard stack-sm">
+                <span class="lbl lbl-green">🔌 Líneas Canon (XLR) y Plug (TS/TRS)</span>
+                <div class="grid grid-4">
+                  <div><label class="lbl">Cant. Canon (XLR)</label><input type="number" min="0" class="inp inp-mono inp-green lm-num" data-k="xlrQty" /></div>
+                  <div><label class="lbl">Largo XLR (m)</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="xlrM" /></div>
+                  <div><label class="lbl">Cant. Plug (TS/TRS)</label><input type="number" min="0" class="inp inp-mono inp-green lm-num" data-k="plugQty" /></div>
+                  <div><label class="lbl">Largo Plug (m)</label><input type="number" min="0" class="inp inp-mono lm-num" data-k="plugM" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MÓDULO 2: 💡 LUCES & TRUSS (100% MANUAL)
+           =================================================================== -->
+      <section id="tab-luces" class="tab-panel">
+        <div class="stack">
+          <!-- KPIs -->
+          <div class="card card-amber">
+            <div class="grid grid-4">
+              <div class="kpi"><span class="kpi-lbl">Truss Recto Tot.</span><span id="lux-kpi-truss" class="kpi-val">0.0 m</span></div>
+              <div class="kpi"><span class="kpi-lbl">Luminarias Tot.</span><span id="lux-kpi-qty" class="kpi-val c-cyan">0</span></div>
+              <div class="kpi"><span class="kpi-lbl">Real en Vivo</span><span id="lux-kpi-real" class="kpi-val c-green">0.0 A</span></div>
+              <div class="kpi"><span class="kpi-lbl">Pico Teórico</span><span id="lux-kpi-peak" class="kpi-val c-amber">0.0 A</span></div>
+            </div>
+          </div>
+
+          <!-- Control de Iluminación & Splitters DMX -->
+          <div class="card card-cyan stack-sm">
+            <div class="row-between">
+              <h2 class="h-sec" style="color:var(--cyan);">💻 Control de Iluminación &amp; Splitters DMX</h2>
+              <div class="seg-group" id="dmx-ctrl-btns">
+                <button type="button" class="seg-btn on-cyan" data-mode="pc">Interfaz PC / Software</button>
+                <button type="button" class="seg-btn" data-mode="console">Consola Física</button>
+              </div>
+            </div>
+
+            <div id="dmx-pc-fields" class="grid grid-md-2">
+              <div><label class="lbl">Software (Freestyler, GrandMA onPC, Sunlite...)</label><input id="dmx-sw" type="text" class="inp" placeholder="Ej: Freestyler / GrandMA onPC" /></div>
+              <div><label class="lbl">Interfaz USB / Art-Net</label><input id="dmx-iface" type="text" class="inp" placeholder="Ej: Interfaz USB-DMX + Notebook" /></div>
+            </div>
+
+            <div id="dmx-con-fields" class="grid grid-md-2" style="display:none;">
+              <div><label class="lbl">Modelo de Consola Física</label><input id="dmx-con-mod" type="text" class="inp" placeholder="Ej: Avolites / GrandMA2 / Pilot" /></div>
+              <div><label class="lbl">Universos DMX</label><input id="dmx-con-univ" type="number" min="1" class="inp inp-mono" /></div>
+            </div>
+
+            <div class="subcard row-between" style="margin-top:4px;">
+              <div>
+                <strong style="font-size:13px; color:var(--amber);">🔀 Splitters DMX (100% Manual)</strong>
+                <div id="splitter-hint" class="mono" style="font-size:11px; color:var(--cyan);">Sugerencia orientativa: 0 splitters</div>
+              </div>
+              <div class="row">
+                <div>
+                  <label class="lbl">Cantidad</label>
+                  <input id="dmx-split-qty" type="number" min="0" class="inp inp-mono inp-amber" style="width:76px; text-align:center;" />
+                </div>
+                <div>
+                  <label class="lbl">Salidas</label>
+                  <select id="dmx-split-outs" class="sel inp-mono" style="width:110px;">
+                    <option value="4">4 salidas</option>
+                    <option value="8">8 salidas</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Luminarias Estándar -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <h2 class="h-sec">💡 Luminarias Estándar</h2>
+              <span id="lux-tot-w-badge" class="badge b-amber">0 W Pico</span>
+            </div>
+            <div id="fixtures-list" class="stack-sm"></div>
+          </div>
+
+          <!-- SECCIÓN DESTACADA: LUMINARIAS PERSONALIZADAS (RESTAURADO) -->
+          <div class="card card-amber stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="h-sec" style="color:var(--amber);">✨ Luminarias Personalizadas</h2>
+                <p class="h-sub">Sumá equipos propios o especiales (suman al Tablero Trifásico y a Depósito)</p>
+              </div>
+              <button id="btn-add-custom-lux" type="button" class="btn btn-amber btn-sm">+ Agregar Luminaria</button>
+            </div>
+            <div id="custom-lux-list" class="stack-sm"></div>
+          </div>
+
+          <!-- TRUSSES RECTOS (MEJORADO: MÚLTIPLES MEDIDAS COMBINABLES) -->
+          <div class="card card-cyan stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="h-sec" style="color:var(--cyan);">🏗️ Trusses Rectos (Múltiples Medidas Combinables)</h2>
+                <p class="h-sub">Combiná 20x20, 24x24, 30x30, 40x40, 50x50, Heavy Duty, etc. en el mismo evento</p>
+              </div>
+              <div class="row">
+                <span id="rect-truss-tot-badge" class="badge b-cyan">0.0 m totales</span>
+                <button id="btn-add-rect-truss" type="button" class="btn btn-cyan btn-sm">+ Agregar Truss Recto</button>
+              </div>
+            </div>
+            <div id="rect-truss-list" class="stack-sm"></div>
+          </div>
+
+          <!-- TRUSSES CIRCULARES -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="h-sec">⭕ Trusses Circulares</h2>
+                <p class="h-sub">Diámetro, sección, tramos por círculo y cantidad de círculos</p>
+              </div>
+              <button id="btn-add-circle" type="button" class="btn btn-sm">+ Agregar Truss Circular</button>
+            </div>
+            <div id="circles-list" class="stack-sm"></div>
+          </div>
+
+          <!-- ELEVACIÓN Y RIGGING (100% MANUAL · TODO INICIA EN 0) -->
+          <div class="card stack-sm">
+            <h2 class="h-sec">⬆️ Elevación (100% Manual)</h2>
+            <div class="grid grid-md-3">
+              <div class="subcard stack-sm">
+                <span class="lbl lbl-amber">Torres Elevadoras a Manivela (Telescópicas)</span>
+                <div class="grid grid-2">
+                  <div><label class="lbl">Modelo / Altura</label><input id="el-crank-mod" type="text" class="inp" placeholder="Ej: 5m" /></div>
+                  <div><label class="lbl">Cantidad</label><input id="el-crank-qty" type="number" min="0" class="inp inp-mono inp-amber" /></div>
+                </div>
+              </div>
+              <div class="subcard stack-sm">
+                <span class="lbl lbl-cyan">Aparejos Manuales / Malacates (Polipastos)</span>
+                <div class="grid grid-2">
+                  <div><label class="lbl">Capacidad / Mod.</label><input id="el-hoist-cap" type="text" class="inp" placeholder="Ej: 1 Tn" /></div>
+                  <div><label class="lbl">Cantidad</label><input id="el-hoist-qty" type="number" min="0" class="inp inp-mono inp-cyan" /></div>
+                </div>
+              </div>
+              <div class="subcard stack-sm">
+                <span class="lbl lbl-green">Motores de Elevación</span>
+                <div class="grid grid-2">
+                  <div><label class="lbl">Capacidad / Mod.</label><input id="el-motor-cap" type="text" class="inp" placeholder="Ej: 500 kg" /></div>
+                  <div><label class="lbl">Cantidad</label><input id="el-motor-qty" type="number" min="0" class="inp inp-mono inp-green" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div>
+              <h2 class="h-sec">🔩 Accesorios de Rigging (Carga Manual)</h2>
+              <p class="h-sub">Todos inician en 0 y jamás se autogeneran. Solo aparecen en Depósito si son &gt; 0.</p>
+            </div>
+            <div class="grid grid-3">
+              <div><label class="lbl">Bases de Piso / Patas</label><input type="number" min="0" class="inp inp-mono rig-inp" data-rk="bases" /></div>
+              <div><label class="lbl">Cubos / Esquineros</label><input type="number" min="0" class="inp inp-mono rig-inp" data-rk="cubes" /></div>
+              <div><label class="lbl">Eslingas Seguridad (acero)</label><input type="number" min="0" class="inp inp-mono rig-inp" data-rk="safetySlings" /></div>
+              <div><label class="lbl">Fajas / Eslingas Textiles</label><input type="number" min="0" class="inp inp-mono rig-inp" data-rk="loadSlings" /></div>
+              <div><label class="lbl">Grilletes</label><input type="number" min="0" class="inp inp-mono rig-inp" data-rk="shackles" /></div>
+              <div><label class="lbl">Clamps / Ganchos</label><input type="number" min="0" class="inp inp-mono rig-inp" data-rk="clamps" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MÓDULO 3: 📺 PANTALLAS LED
+           =================================================================== -->
+      <section id="tab-pantallas" class="tab-panel">
+        <div class="stack">
+          <div class="card card-amber stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="h-sec">📺 Pantallas LED</h2>
+                <p class="h-sub">Múltiples pantallas, gabinetes (50x50 / 50x100), m², bumpers manuales y consumo real</p>
+              </div>
+              <button id="btn-add-screen" type="button" class="btn btn-amber">+ Agregar Pantalla LED</button>
+            </div>
+            <div class="grid grid-4">
+              <div class="kpi"><span class="kpi-lbl">Superficie Total</span><span id="vid-kpi-m2" class="kpi-val">0.0 m²</span></div>
+              <div class="kpi"><span class="kpi-lbl">Gabinetes Tot.</span><span id="vid-kpi-cabs" class="kpi-val c-cyan">0</span></div>
+              <div class="kpi"><span class="kpi-lbl">Real en Vivo</span><span id="vid-kpi-real" class="kpi-val c-green">0.0 A</span></div>
+              <div class="kpi"><span class="kpi-lbl">Pico Teórico</span><span id="vid-kpi-peak" class="kpi-val c-amber">0.0 A</span></div>
+            </div>
+          </div>
+          <div id="screens-list" class="stack"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MÓDULO 4: ✨ FX & DECO
+           =================================================================== -->
+      <section id="tab-fx" class="tab-panel">
+        <div class="stack">
+          <div class="grid grid-2">
+            <div class="card card-green" style="text-align:center;">
+              <span class="kpi-lbl">Consumo Real FX &amp; Deco</span>
+              <span id="fx-kpi-real" class="kpi-val c-green">0.0 A</span>
+              <span id="fx-kpi-real-w" class="mono" style="font-size:11px; color:var(--muted);">0 W reales</span>
+            </div>
+            <div class="card card-amber" style="text-align:center;">
+              <span class="kpi-lbl">Pico Teórico FX &amp; Deco</span>
+              <span id="fx-kpi-peak" class="kpi-val c-amber">0.0 A</span>
+              <span id="fx-kpi-peak-w" class="mono" style="font-size:11px; color:var(--muted);">0 W pico</span>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <h2 class="h-sec" style="color:var(--amber);">✨ Efectos Especiales (FX), Silent Disco &amp; Deco</h2>
+            <div id="fx-list" class="stack-sm"></div>
+
+            <div class="subcard stack-sm" style="margin-top:6px;">
+              <span class="lbl lbl-cyan">+ Agregar Ítem FX/Deco Personalizado</span>
+              <div class="grid grid-4">
+                <input id="new-fx-name" type="text" class="inp" placeholder="Nombre del equipo o deco..." style="grid-column: span 2;" />
+                <input id="new-fx-w" type="number" min="0" value="0" class="inp inp-mono" placeholder="Watts" />
+                <button id="btn-add-fx" type="button" class="btn btn-cyan">+ Agregar Ítem FX/Deco</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MÓDULO 5: ⚡ TABLERO TRIFÁSICO (R / S / T) — CONSUMO REALISTA EN VIVO
+           =================================================================== -->
+      <section id="tab-trifasico" class="tab-panel">
+        <div class="stack">
+          <div class="card card-amber stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="h-sec">⚡ Modo de Cálculo Eléctrico (220V F-N / 380V F-F)</h2>
+                <p class="h-sub">Operación Real en Vivo por defecto, con opción de comparar contra Pico Teórico (100%)</p>
+              </div>
+              <div class="seg-group" id="tri-mode-btns">
+                <button type="button" class="seg-btn on-green" data-mode="real">Operación Real en Vivo</button>
+                <button type="button" class="seg-btn" data-mode="peak">Pico Teórico (100%)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-5">
+              <div><label class="lbl lbl-green">Sonido (0.28)</label><input id="fac-sound" type="number" step="0.01" min="0.05" max="1" class="inp inp-mono inp-green" /></div>
+              <div><label class="lbl lbl-green">Luces (0.35)</label><input id="fac-lights" type="number" step="0.01" min="0.05" max="1" class="inp inp-mono inp-green" /></div>
+              <div><label class="lbl lbl-green">LED (0.45)</label><input id="fac-video" type="number" step="0.01" min="0.05" max="1" class="inp inp-mono inp-green" /></div>
+              <div><label class="lbl lbl-green">FX/Deco (0.30)</label><input id="fac-fx" type="number" step="0.01" min="0.05" max="1" class="inp inp-mono inp-green" /></div>
+              <div><label class="lbl lbl-cyan">cos φ (0.85)</label><input id="fac-pf" type="number" step="0.01" min="0.5" max="1" class="inp inp-mono inp-cyan" /></div>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row-between">
+              <h2 class="h-sec">Asignación por Fases (R · S · T)</h2>
+              <button id="btn-autobalance" type="button" class="btn btn-amber">⚡ Auto-Balancear</button>
+            </div>
+            <div id="tri-assign-list" class="stack-sm"></div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row-between">
+              <h2 class="h-sec">Carga por Fase (220V)</h2>
+              <span id="tri-unbal-badge" class="badge b-green">✓ Balanceado: 0%</span>
+            </div>
+            <div class="stack-sm">
+              <div>
+                <div class="row-between mono" style="font-size:12px; font-weight:800; margin-bottom:4px;">
+                  <span class="c-amber">FASE R</span><span id="tri-r-txt">0.0 A Real (Pico 0.0 A)</span>
+                </div>
+                <div class="bar-track"><div id="tri-r-bar" class="bar-fill" style="width:0%; background:var(--amber);"></div></div>
+              </div>
+              <div>
+                <div class="row-between mono" style="font-size:12px; font-weight:800; margin-bottom:4px;">
+                  <span class="c-cyan">FASE S</span><span id="tri-s-txt">0.0 A Real (Pico 0.0 A)</span>
+                </div>
+                <div class="bar-track"><div id="tri-s-bar" class="bar-fill" style="width:0%; background:var(--cyan);"></div></div>
+              </div>
+              <div>
+                <div class="row-between mono" style="font-size:12px; font-weight:800; margin-bottom:4px;">
+                  <span class="c-green">FASE T</span><span id="tri-t-txt">0.0 A Real (Pico 0.0 A)</span>
+                </div>
+                <div class="bar-track"><div id="tri-t-bar" class="bar-fill" style="width:0%; background:var(--emerald);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-cyan stack-sm">
+            <div class="row-between">
+              <div>
+                <h2 class="h-sec">Acometida y Grupo Electrógeno</h2>
+                <p class="h-sub">Calculado sobre el Consumo Real (+25% margen de seguridad)</p>
+              </div>
+              <div class="row">
+                <span class="lbl" style="margin:0;">Dist. Acometida (m):</span>
+                <input id="tri-dist" type="number" min="5" max="200" step="5" class="inp inp-mono" style="width:82px; text-align:center;" />
+              </div>
+            </div>
+            <div class="grid grid-4">
+              <div class="kpi"><span class="kpi-lbl">kW Reales / kVA</span><span id="tri-kw" class="kpi-val c-green">0.0 kW</span><span id="tri-kva" class="mono" style="font-size:10px; color:var(--muted);">0.0 kVA</span></div>
+              <div class="kpi"><span class="kpi-lbl">Máx A / Fase</span><span id="tri-maxa" class="kpi-val c-amber">0.0 A</span></div>
+              <div class="kpi"><span class="kpi-lbl">Acometida (mm²)</span><span id="tri-cab" class="kpi-val c-cyan">5×4 mm²</span></div>
+              <div class="kpi"><span class="kpi-lbl">Generador (kVA)</span><span id="tri-gen" class="kpi-val c-green">10 kVA</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           MÓDULO 6: 📦 DEPÓSITO (PICKING LIST Y EXPORTACIÓN)
+           =================================================================== -->
+      <section id="tab-deposito" class="tab-panel">
+        <div class="stack">
+          <div class="print-only">
+            <h1 style="margin:0; font-size:20px;">EVENTÚA · ORDEN DE DEPÓSITO Y ARMADO</h1>
+            <p class="mono" style="margin:2px 0; font-size:11px;">#EVENTOSSINLIMITES · PRODUCTION SUITE v13</p>
+            <p id="print-meta" style="margin:4px 0 0; font-size:12px;"></p>
+          </div>
+
+          <div class="card card-amber stack-sm no-print">
+            <div class="row-between">
+              <h2 class="h-sec">📦 Picking List / Lista de Carga</h2>
+              <div class="row">
+                <span id="dep-pct" class="badge b-green">0 / 0 cargados (0%)</span>
+                <button id="btn-reset-checks" type="button" class="btn btn-sm">🔄 Reiniciar Tildes</button>
+              </div>
+            </div>
+            <div class="bar-track"><div id="dep-bar" class="bar-fill" style="width:0%; background:var(--emerald);"></div></div>
+            <div class="row">
+              <input id="dep-manual-inp" type="text" class="inp" placeholder="Agregar ítem manual (gaffer, herramientas, escalera...)" style="flex:1; min-width:180px;" />
+              <button id="btn-add-manual" type="button" class="btn btn-cyan">+ Agregar</button>
+            </div>
+          </div>
+
+          <div id="dep-groups" class="stack"></div>
+
+          <div class="card card-cyan stack-sm no-print">
+            <span class="lbl lbl-cyan">Exportar y Compartir</span>
+            <div class="grid grid-md-2">
+              <a id="btnWhatsapp" href="https://api.whatsapp.com/send?text=" target="_blank" rel="noopener" class="btn btn-green">📲 Enviar por WhatsApp</a>
+              <button id="btn-copy" type="button" class="btn">📋 Copiar Texto</button>
+              <button id="btn-dl-checklist" type="button" class="btn btn-cyan">📥 Descargar Checklist Tildable (.html)</button>
+              <button id="btn-export-single" type="button" class="btn">💾 Exportar Evento (.json)</button>
+              <button id="btn-print" type="button" class="btn btn-amber" style="grid-column: 1 / -1;">🖨️ Imprimir / PDF</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       MODALES (CREAR / ELIMINAR / RESETEAR — SIN ALERT/CONFIRM)
+       ======================================================================= -->
+  <div id="modal-new-event" class="modal-bg no-print" role="dialog" aria-modal="true">
+    <div class="modal-box stack">
+      <h3 class="h-sec" style="color:var(--amber);">+ Nuevo Evento</h3>
+      <div class="stack-sm">
+        <div><label class="lbl">Nombre del Evento</label><input id="ne-name" type="text" class="inp" placeholder="Ej: Fiesta Fin de Año / Festival..." /></div>
+        <div><label class="lbl">Fecha</label><input id="ne-date" type="text" class="inp" placeholder="Ej: Sáb 19/12/2026" /></div>
+        <div><label class="lbl">Lugar / Predio</label><input id="ne-venue" type="text" class="inp" placeholder="Ej: Salón Principal / Club..." /></div>
+        <div>
+          <label class="lbl">Estado</label>
+          <select id="ne-status" class="sel">
+            <option value="Borrador">Borrador</option>
+            <option value="Confirmado">Confirmado</option>
+            <option value="En Carga">En Carga</option>
+            <option value="Finalizado">Finalizado</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <button id="btn-ne-cancel" type="button" class="btn">Cancelar</button>
+        <button id="btn-ne-create" type="button" class="btn btn-amber">Crear y Abrir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-del-event" class="modal-bg no-print" role="dialog" aria-modal="true">
+    <div class="modal-box stack">
+      <h3 class="h-sec" style="color:var(--red);">Eliminar Evento</h3>
+      <p id="del-ev-msg" class="h-sub" style="line-height:1.5;">¿Seguro que querés eliminar este evento?</p>
+      <div class="grid grid-2">
+        <button id="btn-del-cancel" type="button" class="btn">Cancelar</button>
+        <button id="btn-del-confirm" type="button" class="btn btn-red-solid">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-reset-ev" class="modal-bg no-print" role="dialog" aria-modal="true">
+    <div class="modal-box stack">
+      <h3 class="h-sec" style="color:var(--red);">Resetear Evento Actual</h3>
+      <p class="h-sub" style="line-height:1.5;">Se restaurarán los equipos de este evento a los valores base (se mantiene el nombre, fecha y lugar).</p>
+      <div class="grid grid-2">
+        <button id="btn-rst-cancel" type="button" class="btn">Cancelar</button>
+        <button id="btn-rst-confirm" type="button" class="btn btn-red-solid">Sí, Resetear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       INLINE JAVASCRIPT ENGINE (100% OFFLINE · DB KEY: eventua_production_suite_db)
+       ======================================================================= -->
+  <script>
+  (function() {
+    'use strict';
+
+    const DB_KEY = 'eventua_production_suite_db';
+    const LEGACY_KEYS = ['eventua_suite_v11', 'eventua_suite_v10', 'eventua_suite_v9', 'eventua_suite_v8', 'eventua_suite_v7', 'eventua_suite_v6'];
+
+    const TRUSS_SECTIONS = ['20x20 cm', '24x24 cm', '30x30 cm', '40x40 cm', '50x50 cm', '60x40 cm Heavy Duty', 'Triangular', 'Plana / Escalera', 'Otra'];
+    const TRUSS_LENGTHS = [0.5, 1, 1.5, 2, 2.5, 3, 4];
+
+    let db = { version: 13, events: [] };
+    let activeEventId = null;
+    let pendingDeleteId = null;
+
+    // -------------------------------------------------------------------------
+    // PLANTILLA LIMPIA DE EVENTO
+    // -------------------------------------------------------------------------
+    function createEmptyEvent(meta) {
+      const m = meta || {};
+      return {
+        id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: m.name || 'Nuevo Evento',
+        date: m.date || '',
+        venue: m.venue || '',
+        status: m.status || 'Borrador',
+        updatedAt: Date.now(),
+        multiparMidHigh: true,
+        console: { model: 'Midas M32 / X32', qty: 1, channels: 32, watts: 120 },
+        soundWays: [
+          {
+            id: 'graves', role: 'graves', name: 'Graves (Subwoofer)', enabled: true,
+            type: 'pasivo', boxType: 'Doble', driverSize: '18"', boxQty: 4, boxWatts: 1600, boxZ: 4,
+            ampOutputs: 2, ampWattsOut: 2200, ampRefZ: 4, ampMode: 'Estéreo', boxesPerOut: 1, cableDist: 25
+          },
+          {
+            id: 'medios', role: 'medios', name: 'Medios (Mid / Low-Mid)', enabled: true,
+            type: 'pasivo', boxType: 'Doble', driverSize: '15"', boxQty: 4, boxWatts: 600, boxZ: 8,
+            ampOutputs: 4, ampWattsOut: 1200, ampRefZ: 4, ampMode: 'Estéreo', boxesPerOut: 1, cableDist: 25
+          },
+          {
+            id: 'agudos', role: 'agudos', name: 'Agudos (High / Tops)', enabled: true,
+            type: 'pasivo', boxType: 'Simple', driverSize: 'Driver HF', boxQty: 4, boxWatts: 250, boxZ: 8,
+            ampOutputs: 4, ampWattsOut: 600, ampRefZ: 8, ampMode: 'Estéreo', boxesPerOut: 2, cableDist: 25
+          },
+          {
+            id: 'monitores', role: 'monitores', name: 'Monitores de Escenario', enabled: true,
+            type: 'activo', boxType: 'Simple', driverSize: '15"', boxQty: 4, boxWatts: 500, boxZ: 8,
+            ampOutputs: 4, ampWattsOut: 600, ampRefZ: 8, ampMode: 'Estéreo', boxesPerOut: 1, cableDist: 15
+          }
+        ],
+        reinforcements: [
+          { id: 'delay', name: 'Delay', qty: 0, type: 'activo', watts: 500, dist: 20 },
+          { id: 'frontfill', name: 'Frontfill', qty: 0, type: 'activo', watts: 300, dist: 15 },
+          { id: 'sidefill', name: 'Sidefill', qty: 0, type: 'pasivo', watts: 800, dist: 15 }
+        ],
+        liveMusic: {
+          enabled: false,
+          micDyn: 4, micUhf: 2, micCond: 2, micDrum: 1,
+          standBoom: 4, standStraight: 2, standShort: 2,
+          snakeModel: 'Stagebox Digital 32ch', snakeM: 30, snakeQty: 1,
+          diPassive: 2, diActive: 2,
+          xlrQty: 12, xlrM: 10, plugQty: 6, plugM: 6
+        },
+        lights: {
+          ctrlMode: 'pc',
+          software: 'Freestyler',
+          iface: 'Interfaz USB-DMX + Notebook',
+          consoleModel: 'Consola DMX Física',
+          consoleUniv: 2,
+          splitterQty: 0,
+          splitterOuts: 4,
+          fixtures: [
+            { id: 'beam', name: 'Beam 7R', qty: 8, w: 350 },
+            { id: 'par', name: 'Par LED / Wash', qty: 8, w: 120 },
+            { id: 'blinder', name: 'Blinder', qty: 2, w: 1200 },
+            { id: 'strobe', name: 'Strobe LED', qty: 0, w: 800 },
+            { id: 'laser', name: 'Láser ILDA', qty: 0, w: 150 }
+          ],
+          customLuminaires: [],
+          rectTrusses: [
+            { id: 'rt_1', section: '30x30 cm', len: 2, qty: 4 }
+          ],
+          circles: [],
+          elevation: {
+            crankModel: '5m Telescópica', crankQty: 0,
+            hoistCap: '1 Tn', hoistQty: 0,
+            motorCap: '500 kg', motorQty: 0
+          },
+          rigging: {
+            bases: 0, cubes: 0, safetySlings: 0, loadSlings: 0, shackles: 0, clamps: 0
+          }
+        },
+        screens: [
+          { id: 'sc1', name: 'Pantalla Principal', pitch: 'P3.9', cab: '50x50', w: 4.0, h: 2.5, wattsPerCab: 160, procModel: 'Novastar VX600', bumpers: 0 }
+        ],
+        fxDeco: [
+          { id: 'humo', name: 'Máquina de Humo / Haze', qty: 1, w: 1500 },
+          { id: 'co2', name: 'Cañón CO2', qty: 0, w: 150 },
+          { id: 'spark', name: 'Cold Spark', qty: 2, w: 650 },
+          { id: 'confeti', name: 'Lanzapapel', qty: 0, w: 200 },
+          { id: 'silent_au', name: 'Silent Disco (Auriculares)', qty: 0, w: 0 },
+          { id: 'silent_tx', name: 'Silent Disco (Transmisores)', qty: 0, w: 25 },
+          { id: 'deco', name: 'Guirnaldas / Deco', qty: 4, w: 60 }
+        ],
+        tri: {
+          mode: 'real',
+          factors: { sound: 0.28, lights: 0.35, video: 0.45, fx: 0.30, pf: 0.85 },
+          assign: { sound: 'R', lights: 'S', video: 'T', fx: 'S' },
+          dist: 30
+        },
+        checks: {},
+        manualDep: []
+      };
+    }
+
+    function deepMerge(target, source) {
+      if (!source || typeof source !== 'object') return target;
+      const out = Array.isArray(target) ? target.slice() : Object.assign({}, target);
+      Object.keys(source).forEach(k => {
+        const sv = source[k], tv = target[k];
+        if (Array.isArray(sv)) out[k] = sv;
+        else if (sv && typeof sv === 'object' && tv && typeof tv === 'object' && !Array.isArray(tv)) out[k] = deepMerge(tv, sv);
+        else if (sv !== undefined) out[k] = sv;
+      });
+      return out;
+    }
+
+    // Normalización segura: preserva TODOS los campos existentes de v12/anteriores
+    // y migra suavemente trussRect -> rectTrusses y agrega customLuminaires
+    function normalizeEvent(rawEv) {
+      const def = createEmptyEvent();
+      const ev = deepMerge(def, rawEv || {});
+
+      // Limpiar prefijos numéricos en nombres de vías
+      if (Array.isArray(ev.soundWays)) {
+        ev.soundWays.forEach(w => {
+          w.name = String(w.name || '').replace(/^\d+\)\s*/, '');
+          if (!w.ampRefZ) w.ampRefZ = 4;
+        });
+      }
+
+      // Asegurar refuerzos con type y dist
+      if (Array.isArray(ev.reinforcements)) {
+        ev.reinforcements = ev.reinforcements.map(r => Object.assign({ type: 'activo', dist: 15, watts: 400, qty: 0 }, r));
+      }
+
+      // Asegurar customLuminaires
+      if (!Array.isArray(ev.lights.customLuminaires)) {
+        ev.lights.customLuminaires = [];
+      }
+
+      // Migrar suavemente trussRect (de v12) a rectTrusses si no venía rectTrusses
+      if (!rawEv || !rawEv.lights || !Array.isArray(rawEv.lights.rectTrusses)) {
+        const oldRect = rawEv && rawEv.lights && rawEv.lights.trussRect;
+        if (oldRect) {
+          const sec = (oldRect.type === 'Truss 24') ? '24x24 cm' : '30x30 cm';
+          const migrated = [];
+          if (Number(oldRect.m1) > 0) migrated.push({ id: 'rt_m1', section: sec, len: 1, qty: Number(oldRect.m1) });
+          if (Number(oldRect.m2) > 0) migrated.push({ id: 'rt_m2', section: sec, len: 2, qty: Number(oldRect.m2) });
+          if (Number(oldRect.m3) > 0) migrated.push({ id: 'rt_m3', section: sec, len: 3, qty: Number(oldRect.m3) });
+          if (migrated.length) ev.lights.rectTrusses = migrated;
+          if (Number(oldRect.cubes) > 0 && !(ev.lights.rigging.cubes > 0)) {
+            ev.lights.rigging.cubes = Number(oldRect.cubes);
+          }
+        }
+      }
+      if (!Array.isArray(ev.lights.rectTrusses)) ev.lights.rectTrusses = [];
+
+      // Asegurar círculos con sección
+      if (Array.isArray(ev.lights.circles)) {
+        ev.lights.circles = ev.lights.circles.map(c => Object.assign({ section: '30x30 cm', diam: 3, arcs: 4, qty: 1 }, c));
+      } else {
+        ev.lights.circles = [];
+      }
+
+      // Asegurar pantallas con cab y wattsPerCab
+      if (Array.isArray(ev.screens)) {
+        ev.screens = ev.screens.map(s => Object.assign({ cab: '50x50', wattsPerCab: 160, bumpers: 0, procModel: 'Novastar' }, s));
+      }
+
+      return ev;
+    }
+
+    function getActiveEvent() {
+      return db.events.find(e => e.id === activeEventId) || null;
+    }
+
+    // -------------------------------------------------------------------------
+    // PERSISTENCIA EN eventua_production_suite_db + MIGRACIÓN AUTOMÁTICA
+    // -------------------------------------------------------------------------
+    function saveDB(showIndicator) {
+      try {
+        const ev = getActiveEvent();
+        if (ev) ev.updatedAt = Date.now();
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        if (showIndicator) {
+          const ind = document.getElementById('ed-saved-ind');
+          if (ind) { ind.textContent = '✓ Guardado'; ind.className = 'badge b-green'; }
+        }
+      } catch (e) {}
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.events)) {
+            db = { version: 13, events: parsed.events.map(normalizeEvent) };
+            return;
+          }
+        }
+        // Si eventua_production_suite_db está vacía, migrar desde claves v11..v6
+        for (const lk of LEGACY_KEYS) {
+          const oldRaw = localStorage.getItem(lk);
+          if (oldRaw) {
+            try {
+              const old = JSON.parse(oldRaw);
+              const mig = normalizeEvent({
+                name: (old.event && old.event.name) ? old.event.name : 'Evento Migrado (' + lk + ')',
+                date: (old.event && old.event.date) || '',
+                venue: (old.event && old.event.venue) || '',
+                soundWays: Array.isArray(old.soundWays) ? old.soundWays : undefined
+              });
+              db.events.push(mig);
+              saveDB(false);
+              setTimeout(() => toast('Evento migrado desde ' + lk), 500);
+              return;
+            } catch (e) {}
+          }
+        }
+        if (db.events.length === 0) {
+          db.events.push(createEmptyEvent({
+            name: 'Evento Demo - Podés editar o borrar',
+            date: 'Sáb 19/12/2026',
+            venue: 'Predio Central',
+            status: 'Borrador'
+          }));
+          saveDB(false);
+        }
+      } catch (e) {
+        db = { version: 13, events: [createEmptyEvent({ name: 'Evento Demo' })] };
+      }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtZ(z) {
+      const n = Number(z);
+      return Number.isInteger(n) ? `${n} Ω` : `${Number(n.toFixed(2))} Ω`;
+    }
+
+    function copyTextSafe(txt, silent) {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99999);
+        try { document.execCommand('copy'); if (!silent) toast('Texto copiado al portapapeles'); }
+        catch (e) { if (!silent) toast('No se pudo copiar'); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => { if (!silent) toast('Texto copiado al portapapeles'); }).catch(fallback);
+      } else { fallback(); }
+    }
+
+    function downloadBlob(content, mime, filename) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // -------------------------------------------------------------------------
+    // MOTOR DE CÁLCULO TÉCNICO (SONIDO, IMPEDANCIA, MULTIPAR, ELÉCTRICA REAL)
+    // -------------------------------------------------------------------------
+    function scaleAmpPower(wattsRef, zRef, zActual) {
+      const zR = Math.max(1, Number(zRef) || 4);
+      const zA = Math.max(0.5, Number(zActual) || 4);
+      const wR = Math.max(10, Number(wattsRef) || 500);
+      if (Math.abs(zA - zR) < 0.01) return Math.round(wR);
+      if (zA > zR) return Math.round(wR * Math.pow(0.6, Math.log2(zA / zR)));
+      return Math.round(wR * Math.pow(1.6, Math.log2(zR / zA)));
+    }
+
+    function calcSpeakerCable(powerW, zLoad, distM, wires) {
+      const z = Math.max(0.5, zLoad), p = Math.max(1, powerW), d = Math.max(1, distM);
+      const currentA = Math.sqrt(p / z);
+      const reqS = Math.max((2 * d * 0.0172) / (0.05 * z), currentA / 6.0);
+      const wCount = wires || 2;
+      let sVal = 1.5, awg = '16 AWG';
+      if (reqS > 4.0) { sVal = 6.0; awg = '10 AWG'; }
+      else if (reqS > 2.5) { sVal = 4.0; awg = '12 AWG'; }
+      else if (reqS > 1.5) { sVal = 2.5; awg = '14 AWG'; }
+      return { currentA, sVal, awg, label: `${wCount}×${sVal.toFixed(1)} mm² (${awg})` };
+    }
+
+    function calcSoundWay(w) {
+      if (!w.enabled) return { enabled: false, ampsNeeded: 0, boxQty: 0, rmsTotW: 0, totalMeters: 0 };
+      const boxQty = Math.max(1, Number(w.boxQty) || 1);
+      const boxWatts = Math.max(10, Number(w.boxWatts) || 100);
+      const dist = Math.max(1, Number(w.cableDist) || 15);
+
+      if (w.type === 'activo') {
+        const xlrMain = Math.max(2, Math.ceil(boxQty / 4));
+        return { enabled: true, isActivo: true, ampsNeeded: 0, boxQty, rmsTotW: boxQty * boxWatts, xlrMain, dist, totalMeters: xlrMain * dist };
+      }
+
+      const isBridge = w.ampMode === 'Bridge';
+      const boxZ = Number(w.boxZ) || 8;
+      const boxesPerOut = Math.max(1, Number(w.boxesPerOut) || 1);
+      const zLoad = Number((boxZ / boxesPerOut).toFixed(2));
+      const zPerCh = isBridge ? Number((zLoad / 2).toFixed(2)) : zLoad;
+
+      // Semáforo: Verde >=4Ω, Ámbar 2Ω–2.67Ω, Rojo <2Ω o Bridge <4Ω
+      let stCls = 'st-green', zBadge = 'SEGURO', zBadgeCls = 'b-green';
+      if (isBridge) {
+        if (zLoad < 4) { stCls = 'st-red'; zBadge = 'PELIGRO (<4Ω Bridge)'; zBadgeCls = 'b-red'; }
+        else if (zLoad < 8) { stCls = 'st-amber'; zBadge = 'PRECAUCIÓN (4Ω Bridge)'; zBadgeCls = 'b-amber'; }
+        else { stCls = 'st-green'; zBadge = 'SEGURO (≥8Ω Bridge)'; zBadgeCls = 'b-green'; }
+      } else {
+        if (zLoad < 2) { stCls = 'st-red'; zBadge = 'PELIGRO (<2Ω)'; zBadgeCls = 'b-red'; }
+        else if (zLoad < 4) { stCls = 'st-amber'; zBadge = `PRECAUCIÓN (${fmtZ(zLoad)})`; zBadgeCls = 'b-amber'; }
+        else { stCls = 'st-green'; zBadge = 'SEGURO (≥4Ω)'; zBadgeCls = 'b-green'; }
+      }
+
+      const ampWattsRef = Math.max(50, Number(w.ampWattsOut) || 500);
+      const ampRefZ = Number(w.ampRefZ) || 4;
+      const realDeliveryW = isBridge
+        ? Math.round(2 * scaleAmpPower(ampWattsRef, ampRefZ, zPerCh))
+        : scaleAmpPower(ampWattsRef, ampRefZ, zLoad);
+
+      const demandW = boxWatts * boxesPerOut;
+      const ratio = (realDeliveryW / demandW) * 100;
+      let matchBadge = `ÓPTIMO (${Math.round(ratio)}%)`, matchCls = 'b-green';
+      if (ratio < 85) { matchBadge = `SUB (${Math.round(ratio)}%)`; matchCls = 'b-amber'; }
+      else if (ratio > 150) { matchBadge = `SOBRE (${Math.round(ratio)}%)`; matchCls = 'b-red'; }
+
+      const rawOutputs = Math.max(1, Number(w.ampOutputs) || 2);
+      const effOutputsPerAmp = isBridge ? Math.max(1, Math.floor(rawOutputs / 2)) : rawOutputs;
+      const outputsNeeded = Math.ceil(boxQty / boxesPerOut);
+      const ampsNeeded = Math.ceil(outputsNeeded / effOutputsPerAmp);
+      const rmsTotW = realDeliveryW * outputsNeeded;
+      const cab = calcSpeakerCable(realDeliveryW, zLoad, dist, 2);
+
+      return {
+        enabled: true, isActivo: false, isBridge, boxQty, zLoad, zPerCh, stCls, zBadge, zBadgeCls,
+        realDeliveryW, demandW, matchBadge, matchCls, rawOutputs, outputsNeeded, ampsNeeded,
+        rmsTotW, cab, cableCount: outputsNeeded, dist, totalMeters: outputsNeeded * dist
+      };
+    }
+
+    function getMultiparInfo(ev) {
+      const wMid = ev.soundWays.find(w => w.role === 'medios');
+      const wHigh = ev.soundWays.find(w => w.role === 'agudos');
+      if (!ev.multiparMidHigh || !wMid || !wHigh) return { active: false };
+      const mMid = calcSoundWay(wMid), mHigh = calcSoundWay(wHigh);
+      if (!mMid.enabled || !mHigh.enabled || mMid.isActivo || mHigh.isActivo) return { active: false };
+      const dist = Math.max(mMid.dist, mHigh.dist);
+      const count = Math.max(mMid.cableCount, mHigh.cableCount);
+      const cab = calcSpeakerCable(Math.max(mMid.realDeliveryW, mHigh.realDeliveryW), Math.min(mMid.zLoad, mHigh.zLoad), dist, 4);
+      return { active: true, count, dist, totalMeters: count * dist, cab };
+    }
+
+    function calcScreenMetrics(s) {
+      const m2 = (Number(s.w) || 0) * (Number(s.h) || 0);
+      const cabArea = s.cab === '50x100' ? 0.5 : 0.25;
+      const cabs = Math.ceil(m2 / cabArea);
+      const peakW = cabs * (Number(s.wattsPerCab) || 160);
+      return { m2, cabs, peakW };
+    }
+
+    function computeEventSummary(ev) {
+      let sumAmps = 0, sumBoxes = 0, soundPeakW = 0;
+      ev.soundWays.forEach(w => {
+        const m = calcSoundWay(w);
+        if (m.enabled) { sumAmps += m.ampsNeeded; sumBoxes += m.boxQty; soundPeakW += m.rmsTotW; }
+      });
+      if (ev.console && ev.console.qty > 0) {
+        soundPeakW += (Number(ev.console.qty) || 0) * (Number(ev.console.watts) || 0);
+      }
+      (ev.reinforcements || []).forEach(r => {
+        if (r.qty > 0) { sumBoxes += Number(r.qty); soundPeakW += Number(r.qty) * (Number(r.watts) || 0); }
+      });
+
+      let lightsPeakW = 0, lightsQty = 0;
+      (ev.lights.fixtures || []).forEach(f => {
+        lightsQty += Number(f.qty) || 0;
+        lightsPeakW += (Number(f.qty) || 0) * (Number(f.w) || 0);
+      });
+      (ev.lights.customLuminaires || []).forEach(c => {
+        lightsQty += Number(c.qty) || 0;
+        lightsPeakW += (Number(c.qty) || 0) * (Number(c.w) || 0);
+      });
+
+      let rectTrussMeters = 0;
+      (ev.lights.rectTrusses || []).forEach(rt => {
+        rectTrussMeters += (Number(rt.len) || 0) * (Number(rt.qty) || 0);
+      });
+
+      let videoM2 = 0, videoCabs = 0, videoPeakW = 0;
+      (ev.screens || []).forEach(s => {
+        const sm = calcScreenMetrics(s);
+        videoM2 += sm.m2; videoCabs += sm.cabs; videoPeakW += sm.peakW;
+      });
+
+      let fxPeakW = 0;
+      (ev.fxDeco || []).forEach(x => { fxPeakW += (Number(x.qty) || 0) * (Number(x.w) || 0); });
+
+      const f = ev.tri.factors;
+      const pf = Math.max(0.5, Number(f.pf) || 0.85);
+      const blocks = [
+        { k: 'sound', name: '🔊 Sonido PA + Consola + Refuerzos', peakW: soundPeakW, realW: soundPeakW * (Number(f.sound) || 0.28) },
+        { k: 'lights', name: '💡 Iluminación (Estándar + Personal.)', peakW: lightsPeakW, realW: lightsPeakW * (Number(f.lights) || 0.35) },
+        { k: 'video', name: '📺 Pantallas LED', peakW: videoPeakW, realW: videoPeakW * (Number(f.video) || 0.45) },
+        { k: 'fx', name: '✨ FX & Deco', peakW: fxPeakW, realW: fxPeakW * (Number(f.fx) || 0.30) }
+      ].map(b => Object.assign(b, {
+        realA: b.realW / (220 * pf),
+        peakA: b.peakW / (220 * pf)
+      }));
+
+      let R_real = 0, S_real = 0, T_real = 0, R_peak = 0, S_peak = 0, T_peak = 0, totRealW = 0, totPeakW = 0;
+      blocks.forEach(b => {
+        totRealW += b.realW; totPeakW += b.peakW;
+        const ph = ev.tri.assign[b.k] || 'R';
+        if (ph === 'R') { R_real += b.realA; R_peak += b.peakA; }
+        else if (ph === 'S') { S_real += b.realA; S_peak += b.peakA; }
+        else { T_real += b.realA; T_peak += b.peakA; }
+      });
+
+      const maxRealA = Math.max(R_real, S_real, T_real, 0);
+      const minRealA = Math.min(R_real, S_real, T_real);
+      const unbal = maxRealA > 0.1 ? Math.round(((maxRealA - minRealA) / maxRealA) * 100) : 0;
+
+      const dist = Math.max(5, Number(ev.tri.dist) || 30);
+      const totRealKw = totRealW / 1000;
+      const totPeakKw = totPeakW / 1000;
+      const totRealKva = totRealKw / pf;
+      const cabs = [{s:2.5,a:21},{s:4,a:28},{s:6,a:36},{s:10,a:50},{s:16,a:68},{s:25,a:89},{s:35,a:110}];
+      let recS = 35;
+      for (const c of cabs) { if (c.a >= maxRealA * 1.25 && ((0.0172 * 2 * dist * maxRealA) / c.s) <= 6.6) { recS = c.s; break; } }
+      const genKva = Math.max(5, Math.ceil(totRealKva * 1.25));
+
+      return {
+        sumAmps, sumBoxes, lightsQty, lightsPeakW, rectTrussMeters, videoM2, videoCabs,
+        blocks, R_real, S_real, T_real, R_peak, S_peak, T_peak,
+        maxRealA, unbal, totRealKw, totPeakKw, totRealKva,
+        cable: `5×${recS} mm²`, gen: `${genKva} kVA`
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // VISTA 1: GESTOR DE EVENTOS
+    // -------------------------------------------------------------------------
+    function statusBadgeClass(st) {
+      if (st === 'Confirmado') return 'b-cyan';
+      if (st === 'En Carga') return 'b-amber';
+      if (st === 'Finalizado') return 'b-green';
+      return 'b-gray';
+    }
+
+    function renderDashboard() {
+      const q = (document.getElementById('dash-search').value || '').trim().toLowerCase();
+      const stFilter = document.getElementById('dash-status-filter').value;
+      const list = db.events.filter(ev => {
+        const matchSt = stFilter === 'Todos' || ev.status === stFilter;
+        const matchQ = !q || (ev.name || '').toLowerCase().includes(q) || (ev.venue || '').toLowerCase().includes(q);
+        return matchSt && matchQ;
+      });
+
+      const container = document.getElementById('dash-events-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; padding:28px;"><p class="h-sub">No hay eventos que coincidan. Tocá <strong>+ Nuevo Evento</strong> para crear uno.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(ev => {
+        const s = computeEventSummary(ev);
+        return `
+          <div class="ev-card">
+            <div class="row-between">
+              <div style="min-width:0; flex:1;">
+                <h3 class="ev-card-title">${escHtml(ev.name || 'Sin nombre')}</h3>
+                <div class="ev-card-meta">📅 ${escHtml(ev.date || 'Sin fecha')} · 📍 ${escHtml(ev.venue || 'Sin lugar')}</div>
+              </div>
+              <span class="badge ${statusBadgeClass(ev.status)}">${escHtml(ev.status || 'Borrador')}</span>
+            </div>
+
+            <div class="grid grid-4 mono" style="font-size:11px;">
+              <div class="kpi"><span class="kpi-lbl">kW Reales</span><span class="kpi-val c-green">${s.totRealKw.toFixed(1)}</span></div>
+              <div class="kpi"><span class="kpi-lbl">Máx A</span><span class="kpi-val c-cyan">${s.maxRealA.toFixed(1)}A</span></div>
+              <div class="kpi"><span class="kpi-lbl">Cajas PA</span><span class="kpi-val c-amber">${s.sumBoxes}</span></div>
+              <div class="kpi"><span class="kpi-lbl">m² LED</span><span class="kpi-val">${s.videoM2.toFixed(1)}</span></div>
+            </div>
+
+            <div class="grid grid-3">
+              <button type="button" class="btn btn-amber btn-sm ev-open" data-id="${ev.id}">Abrir / Editar</button>
+              <button type="button" class="btn btn-sm ev-dup" data-id="${ev.id}">Duplicar</button>
+              <button type="button" class="btn btn-red btn-sm ev-del" data-id="${ev.id}">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEventEditor(evId) {
+      activeEventId = evId;
+      if (!getActiveEvent()) return;
+      document.getElementById('view-dashboard').classList.remove('active');
+      document.getElementById('view-editor').classList.add('active');
+      hydrateEditor();
+      switchTab('sonido');
+    }
+
+    function backToDashboard() {
+      saveDB(false);
+      activeEventId = null;
+      document.getElementById('view-editor').classList.remove('active');
+      document.getElementById('view-dashboard').classList.add('active');
+      renderDashboard();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // -------------------------------------------------------------------------
+    // VISTA 2: RENDERIZADO DE LOS 6 MÓDULOS
+    // -------------------------------------------------------------------------
+    function updateHeaderPill() {
+      const ev = getActiveEvent(); if (!ev) return;
+      const s = computeEventSummary(ev);
+      document.getElementById('ed-power-pill').textContent = `${s.totRealKw.toFixed(1)} kW · Máx ${s.maxRealA.toFixed(1)} A`;
+    }
+
+    function renderSoundModule() {
+      const ev = getActiveEvent(); if (!ev) return;
+      const drivers = ['12"', '15"', '18"', '21"', 'Driver HF'];
+
+      document.getElementById('sound-ways-list').innerHTML = ev.soundWays.map((w, i) => {
+        const m = calcSoundWay(w);
+        const isAct = w.type === 'activo';
+        const cleanName = String(w.name).replace(/^\d+\)\s*/, '');
+
+        return `
+          <div class="card ${!w.enabled ? 'card-muted' : (isAct ? 'card-cyan' : 'card-amber')} stack-sm">
+            <div class="row-between">
+              <label class="row" style="cursor:pointer; flex:1; min-width:190px;">
+                <input type="checkbox" ${w.enabled ? 'checked' : ''} data-way="${i}" data-k="enabled" class="way-chk" style="width:20px; height:20px; accent-color:var(--amber);" />
+                <strong style="font-size:14px;">${escHtml(cleanName)}</strong>
+              </label>
+              <div class="seg-group">
+                <button type="button" class="seg-btn way-type-btn ${!isAct ? 'on-amber' : ''}" data-way="${i}" data-val="pasivo">PASIVO</button>
+                <button type="button" class="seg-btn way-type-btn ${isAct ? 'on-cyan' : ''}" data-way="${i}" data-val="activo">ACTIVO</button>
+              </div>
+            </div>
+
+            ${w.enabled ? `
+              <div class="grid grid-5">
+                <div><label class="lbl">Tipo Caja</label><select class="sel way-inp" data-way="${i}" data-k="boxType"><option ${w.boxType==='Simple'?'selected':''}>Simple</option><option ${w.boxType==='Doble'?'selected':''}>Doble</option></select></div>
+                <div><label class="lbl">Parlante</label><select class="sel inp-mono way-inp" data-way="${i}" data-k="driverSize">${drivers.map(d=>`<option ${w.driverSize===d?'selected':''}>${d}</option>`).join('')}</select></div>
+                <div><label class="lbl">Cant. Cajas</label><input type="number" min="1" value="${w.boxQty}" class="inp inp-mono way-num" data-way="${i}" data-k="boxQty" /></div>
+                <div><label class="lbl lbl-amber">Watts RMS/Caja</label><input type="number" min="10" step="50" value="${w.boxWatts}" class="inp inp-mono inp-amber way-num" data-way="${i}" data-k="boxWatts" /></div>
+                <div><label class="lbl lbl-cyan">Tirada Cable (m)</label><input type="number" min="1" step="5" value="${w.cableDist}" class="inp inp-mono inp-cyan way-num" data-way="${i}" data-k="cableDist" /></div>
+              </div>
+
+              ${isAct ? `
+                <div class="subcard row-between mono" style="border-color:rgba(6,182,212,0.45); font-size:12px;">
+                  <strong class="c-green">0 Potencias (Autoamplificado)</strong>
+                  <span>${m.xlrMain}× XLR (${m.dist}m) · ${m.rmsTotW} W RMS tot.</span>
+                </div>
+              ` : `
+                <div class="grid grid-6">
+                  <div><label class="lbl">Impedancia Caja</label><select class="sel inp-mono way-num" data-way="${i}" data-k="boxZ"><option value="8" ${w.boxZ===8?'selected':''}>8 Ω</option><option value="4" ${w.boxZ===4?'selected':''}>4 Ω</option><option value="2" ${w.boxZ===2?'selected':''}>2 Ω</option></select></div>
+                  <div><label class="lbl lbl-amber">Salidas/Potencia</label><select class="sel inp-mono inp-amber way-num" data-way="${i}" data-k="ampOutputs"><option value="2" ${w.ampOutputs===2?'selected':''}>2 salidas</option><option value="4" ${w.ampOutputs===4?'selected':''}>4 salidas</option></select></div>
+                  <div><label class="lbl lbl-amber">Watts RMS/Sal.</label><input type="number" min="50" step="50" value="${w.ampWattsOut}" class="inp inp-mono inp-amber way-num" data-way="${i}" data-k="ampWattsOut" /></div>
+                  <div><label class="lbl lbl-cyan">Medidos a (Ω)</label><select class="sel inp-mono inp-cyan way-num" data-way="${i}" data-k="ampRefZ"><option value="8" ${w.ampRefZ===8?'selected':''}>8 Ω</option><option value="4" ${w.ampRefZ===4?'selected':''}>4 Ω</option><option value="2" ${w.ampRefZ===2?'selected':''}>2 Ω</option></select></div>
+                  <div><label class="lbl">Modo Etapa</label><select class="sel way-inp" data-way="${i}" data-k="ampMode"><option ${w.ampMode==='Estéreo'?'selected':''}>Estéreo</option><option ${w.ampMode==='Paralelo'?'selected':''}>Paralelo</option><option ${w.ampMode==='Bridge'?'selected':''}>Bridge</option></select></div>
+                  <div><label class="lbl">Cajas/Salida</label><input type="number" min="1" max="8" value="${w.boxesPerOut}" class="inp inp-mono way-num" data-way="${i}" data-k="boxesPerOut" /></div>
+                </div>
+
+                <!-- PANEL DE TRABAJO DE LA POTENCIA -->
+                <div class="amp-work-panel ${m.stCls}">
+                  <div class="work-hero">
+                    <div>
+                      <span class="lbl" style="margin-bottom:2px;">⚡ TRABAJO DE LA POTENCIA</span>
+                      <div class="work-big-z ${m.stCls==='st-red'?'c-red':(m.stCls==='st-amber'?'c-amber':'c-green')}">
+                        TRABAJA A ${fmtZ(m.zLoad)}${m.isBridge ? ` <span style="font-size:12px;">(Bridge = ${fmtZ(m.zPerCh)}/ch)</span>` : ''}
+                      </div>
+                    </div>
+                    <div style="text-align:right;">
+                      <span class="badge ${m.zBadgeCls}">${m.zBadge}</span>
+                      <div class="work-big-w" style="margin-top:4px;">Entrega Real: ${m.realDeliveryW} W @ ${fmtZ(m.zLoad)}</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-4 mono" style="font-size:12px;">
+                    <div class="kpi"><span class="kpi-lbl">Demanda Cajas</span><span class="kpi-val">${m.demandW} W</span></div>
+                    <div class="kpi"><span class="kpi-lbl">Headroom / Match</span><div style="margin-top:4px;"><span class="badge ${m.matchCls}">${m.matchBadge}</span></div></div>
+                    <div class="kpi"><span class="kpi-lbl">Potencias Nec.</span><span class="kpi-val c-amber">${m.ampsNeeded}× (${m.rawOutputs}ch)</span></div>
+                    <div class="kpi"><span class="kpi-lbl" style="color:var(--cyan);">Speakon Rec.</span><span class="kpi-val c-cyan" style="font-size:12px;">${m.cab.label}</span></div>
+                  </div>
+                </div>
+              `}
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Multipar
+      document.getElementById('chk-multipar').checked = !!ev.multiparMidHigh;
+      const mp = getMultiparInfo(ev);
+      const mpB = document.getElementById('multipar-badge');
+      const mpI = document.getElementById('multipar-info');
+      if (mp.active) {
+        mpB.textContent = 'ACTIVO · 4 HILOS'; mpB.className = 'badge b-cyan';
+        mpI.style.display = 'block';
+        mpI.innerHTML = `<strong class="c-cyan">Multipar NL4 (Medios + Agudos):</strong> ${mp.count}× cables de ${mp.dist}m (${mp.totalMeters}m tot.) · Calibre: <strong class="c-amber">${mp.cab.label}</strong>`;
+      } else {
+        mpB.textContent = ev.multiparMidHigh ? 'Requiere Medios+Agudos Pasivos' : 'Separado';
+        mpB.className = 'badge b-gray'; mpI.style.display = 'none';
+      }
+
+      // Refuerzos
+      document.getElementById('reinforcements-list').innerHTML = ev.reinforcements.map((r, i) => `
+        <div class="subcard stack-sm">
+          <div class="row-between">
+            <strong style="font-size:13px; color:var(--cyan);">${escHtml(r.name)}</strong>
+            <select class="sel rf-str" data-i="${i}" data-k="type" style="width:96px; min-height:34px; padding:4px 6px; font-size:11px;">
+              <option value="activo" ${r.type==='activo'?'selected':''}>Activo</option>
+              <option value="pasivo" ${r.type==='pasivo'?'selected':''}>Pasivo</option>
+            </select>
+          </div>
+          <div class="grid grid-3">
+            <div><label class="lbl">Cant.</label><input type="number" min="0" value="${r.qty}" class="inp inp-mono rf-num" data-i="${i}" data-k="qty" /></div>
+            <div><label class="lbl">Watts</label><input type="number" min="0" step="50" value="${r.watts}" class="inp inp-mono rf-num" data-i="${i}" data-k="watts" /></div>
+            <div><label class="lbl">Tirada (m)</label><input type="number" min="1" value="${r.dist}" class="inp inp-mono rf-num" data-i="${i}" data-k="dist" /></div>
+          </div>
+        </div>
+      `).join('');
+
+      const s = computeEventSummary(ev);
+      const bSnd = s.blocks.find(b => b.k === 'sound');
+      document.getElementById('snd-kpi-amps').textContent = s.sumAmps;
+      document.getElementById('snd-kpi-boxes').textContent = s.sumBoxes;
+      document.getElementById('snd-kpi-real').textContent = bSnd.realA.toFixed(1) + ' A';
+      document.getElementById('snd-kpi-peak').textContent = bSnd.peakA.toFixed(1) + ' A';
+      document.getElementById('snd-kpi-badge').textContent = `Real: ${bSnd.realA.toFixed(1)} A`;
+      updateHeaderPill();
+    }
+
+    function renderLightsModule() {
+      const ev = getActiveEvent(); if (!ev) return;
+      const l = ev.lights;
+
+      // Control DMX
+      document.querySelectorAll('#dmx-ctrl-btns .seg-btn').forEach(b => b.classList.toggle('on-cyan', b.dataset.mode === l.ctrlMode));
+      document.getElementById('dmx-pc-fields').style.display = l.ctrlMode === 'pc' ? 'grid' : 'none';
+      document.getElementById('dmx-con-fields').style.display = l.ctrlMode === 'console' ? 'grid' : 'none';
+      document.getElementById('dmx-sw').value = l.software || '';
+      document.getElementById('dmx-iface').value = l.iface || '';
+      document.getElementById('dmx-con-mod').value = l.consoleModel || '';
+      document.getElementById('dmx-con-univ').value = l.consoleUniv || 1;
+      document.getElementById('dmx-split-qty').value = l.splitterQty || 0;
+      document.getElementById('dmx-split-outs').value = l.splitterOuts || 4;
+
+      // Luminarias Estándar
+      document.getElementById('fixtures-list').innerHTML = l.fixtures.map((f, i) => `
+        <div class="subcard row-between">
+          <div style="flex:1; min-width:140px;">
+            <strong style="font-size:13px; display:block;">${escHtml(f.name)}</strong>
+            <div class="row" style="margin-top:4px;">
+              <input type="number" min="0" step="10" value="${f.w}" class="inp inp-mono fix-w" data-i="${i}" style="width:82px; min-height:34px; padding:4px 8px; font-size:12px;" />
+              <span class="mono" style="font-size:11px; color:var(--muted);">W c/u</span>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sq fix-step" data-i="${i}" data-d="-1">−</button>
+            <span class="mono" style="min-width:28px; text-align:center; font-weight:900;">${f.qty}</span>
+            <button type="button" class="btn btn-sq fix-step" data-i="${i}" data-d="1">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Luminarias Personalizadas (RESTAURADO)
+      const cLuxBox = document.getElementById('custom-lux-list');
+      if (!l.customLuminaires.length) {
+        cLuxBox.innerHTML = `<p class="h-sub">No agregaste luminarias personalizadas todavía. Tocá <strong>+ Agregar Luminaria</strong>.</p>`;
+      } else {
+        cLuxBox.innerHTML = l.customLuminaires.map((c, i) => `
+          <div class="subcard grid grid-5" style="align-items:end;">
+            <div style="grid-column: span 2;"><label class="lbl">Nombre / Modelo</label><input type="text" value="${escHtml(c.name)}" class="inp clux-str" data-i="${i}" data-k="name" placeholder="Ej: Barra Pixel LED" /></div>
+            <div><label class="lbl">Consumo (W)</label><input type="number" min="0" step="10" value="${c.w}" class="inp inp-mono clux-num" data-i="${i}" data-k="w" /></div>
+            <div><label class="lbl lbl-amber">Cantidad</label><input type="number" min="0" value="${c.qty}" class="inp inp-mono inp-amber clux-num" data-i="${i}" data-k="qty" /></div>
+            <button type="button" class="btn btn-red btn-sm clux-del" data-i="${i}">✕ Eliminar</button>
+          </div>
+        `).join('');
+      }
+
+      // Trusses Rectos (MÚLTIPLES MEDIDAS COMBINABLES)
+      const rtBox = document.getElementById('rect-truss-list');
+      if (!l.rectTrusses.length) {
+        rtBox.innerHTML = `<p class="h-sub">Sin tramos de truss recto. Tocá <strong>+ Agregar Truss Recto</strong> para cargar.</p>`;
+      } else {
+        rtBox.innerHTML = l.rectTrusses.map((rt, i) => {
+          const lineM = (Number(rt.len) || 0) * (Number(rt.qty) || 0);
+          return `
+            <div class="subcard grid grid-5" style="align-items:end;">
+              <div style="grid-column: span 2;">
+                <label class="lbl">Sección / Medida</label>
+                <select class="sel rt-str" data-i="${i}" data-k="section">
+                  ${TRUSS_SECTIONS.map(sec => `<option value="${sec}" ${rt.section===sec?'selected':''}>${sec}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="lbl">Largo (m)</label>
+                <select class="sel inp-mono rt-num" data-i="${i}" data-k="len">
+                  ${TRUSS_LENGTHS.map(len => `<option value="${len}" ${Number(rt.len)===len?'selected':''}>${len} m</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="lbl lbl-cyan">Cant. Tramos (${lineM.toFixed(1)}m)</label>
+                <input type="number" min="0" value="${rt.qty}" class="inp inp-mono inp-cyan rt-num" data-i="${i}" data-k="qty" />
+              </div>
+              <button type="button" class="btn btn-red btn-sm rt-del" data-i="${i}">✕ Quitar</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Trusses Circulares
+      const cBox = document.getElementById('circles-list');
+      if (!l.circles.length) {
+        cBox.innerHTML = `<p class="h-sub">Sin trusses circulares cargados.</p>`;
+      } else {
+        cBox.innerHTML = l.circles.map((c, i) => `
+          <div class="subcard grid grid-5" style="align-items:end;">
+            <div>
+              <label class="lbl">Sección</label>
+              <select class="sel circ-str" data-i="${i}" data-k="section">
+                ${['24x24 cm','30x30 cm','40x40 cm','50x50 cm'].map(sec => `<option ${c.section===sec?'selected':''}>${sec}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="lbl">Diámetro (m)</label><input type="number" min="1" step="0.5" value="${c.diam}" class="inp inp-mono circ-num" data-i="${i}" data-k="diam" /></div>
+            <div><label class="lbl">Tramos/Círc.</label><input type="number" min="1" value="${c.arcs}" class="inp inp-mono circ-num" data-i="${i}" data-k="arcs" /></div>
+            <div><label class="lbl lbl-cyan">Cant. Círculos</label><input type="number" min="1" value="${c.qty}" class="inp inp-mono inp-cyan circ-num" data-i="${i}" data-k="qty" /></div>
+            <button type="button" class="btn btn-red btn-sm circ-del" data-i="${i}">✕ Quitar</button>
+          </div>
+        `).join('');
+      }
+
+      // Elevación y Rigging
+      document.getElementById('el-crank-mod').value = l.elevation.crankModel || '';
+      document.getElementById('el-crank-qty').value = l.elevation.crankQty || 0;
+      document.getElementById('el-hoist-cap').value = l.elevation.hoistCap || '';
+      document.getElementById('el-hoist-qty').value = l.elevation.hoistQty || 0;
+      document.getElementById('el-motor-cap').value = l.elevation.motorCap || '';
+      document.getElementById('el-motor-qty').value = l.elevation.motorQty || 0;
+      document.querySelectorAll('.rig-inp').forEach(el => { el.value = l.rigging[el.dataset.rk] || 0; });
+
+      // KPIs Luces & Truss
+      const s = computeEventSummary(ev);
+      const bLux = s.blocks.find(b => b.k === 'lights');
+      const sugSplit = s.lightsQty > 28 ? 2 : (s.lightsQty > 12 ? 1 : 0);
+      document.getElementById('splitter-hint').textContent = `Sugerencia orientativa (${s.lightsQty} luminarias): ${sugSplit} ${sugSplit===1?'splitter':'splitters'}`;
+      document.getElementById('lux-kpi-truss').textContent = s.rectTrussMeters.toFixed(1) + ' m';
+      document.getElementById('rect-truss-tot-badge').textContent = s.rectTrussMeters.toFixed(1) + ' m totales';
+      document.getElementById('lux-kpi-qty').textContent = s.lightsQty;
+      document.getElementById('lux-kpi-real').textContent = bLux.realA.toFixed(1) + ' A';
+      document.getElementById('lux-kpi-peak').textContent = bLux.peakA.toFixed(1) + ' A';
+      document.getElementById('lux-tot-w-badge').textContent = `${s.lightsPeakW.toLocaleString('es-AR')} W Pico`;
+      updateHeaderPill();
+    }
+
+    function renderScreensModule() {
+      const ev = getActiveEvent(); if (!ev) return;
+      document.getElementById('screens-list').innerHTML = ev.screens.map((s, i) => {
+        const sm = calcScreenMetrics(s);
+        const realW = Math.round(sm.peakW * (Number(ev.tri.factors.video) || 0.45));
+        return `
+          <div class="card stack-sm">
+            <div class="row-between">
+              <input type="text" value="${escHtml(s.name)}" class="inp scr-str" data-i="${i}" data-k="name" style="flex:1; min-width:150px;" />
+              <button type="button" class="btn btn-red btn-sm scr-del" data-i="${i}">✕ Quitar</button>
+            </div>
+            <div class="grid grid-4">
+              <div><label class="lbl">Pitch</label><select class="sel inp-mono scr-str" data-i="${i}" data-k="pitch">${['P2.6','P2.9','P3.9','P4.8'].map(p=>`<option ${s.pitch===p?'selected':''}>${p}</option>`).join('')}</select></div>
+              <div><label class="lbl">Gabinete</label><select class="sel inp-mono scr-str" data-i="${i}" data-k="cab"><option value="50x50" ${s.cab==='50x50'?'selected':''}>50x50</option><option value="50x100" ${s.cab==='50x100'?'selected':''}>50x100</option></select></div>
+              <div><label class="lbl">Ancho (m)</label><input type="number" min="0.5" step="0.5" value="${s.w}" class="inp inp-mono scr-num" data-i="${i}" data-k="w" /></div>
+              <div><label class="lbl">Alto (m)</label><input type="number" min="0.5" step="0.5" value="${s.h}" class="inp inp-mono scr-num" data-i="${i}" data-k="h" /></div>
+              <div><label class="lbl">W / Gabinete</label><input type="number" min="50" step="10" value="${s.wattsPerCab}" class="inp inp-mono scr-num" data-i="${i}" data-k="wattsPerCab" /></div>
+              <div style="grid-column: span 2;"><label class="lbl">Procesadora / Sending Box</label><input type="text" value="${escHtml(s.procModel||'')}" class="inp scr-str" data-i="${i}" data-k="procModel" /></div>
+              <div><label class="lbl">Bumpers (man.)</label><input type="number" min="0" value="${s.bumpers||0}" class="inp inp-mono scr-num" data-i="${i}" data-k="bumpers" /></div>
+            </div>
+            <div class="subcard row-between mono" style="font-size:12px;">
+              <strong class="c-amber">${sm.m2.toFixed(1)} m² · ${sm.cabs} gab.</strong>
+              <span class="c-green">Real: ${realW} W (${(realW/(220*(ev.tri.factors.pf||0.85))).toFixed(1)} A)</span>
+              <span style="color:var(--muted);">Pico: ${sm.peakW} W</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sum = computeEventSummary(ev);
+      const bVid = sum.blocks.find(b => b.k === 'video');
+      document.getElementById('vid-kpi-m2').textContent = sum.videoM2.toFixed(1) + ' m²';
+      document.getElementById('vid-kpi-cabs').textContent = sum.videoCabs;
+      document.getElementById('vid-kpi-real').textContent = bVid.realA.toFixed(1) + ' A';
+      document.getElementById('vid-kpi-peak').textContent = bVid.peakA.toFixed(1) + ' A';
+      updateHeaderPill();
+    }
+
+    function renderFxModule() {
+      const ev = getActiveEvent(); if (!ev) return;
+      document.getElementById('fx-list').innerHTML = ev.fxDeco.map((it, i) => `
+        <div class="subcard row-between">
+          <div style="flex:1; min-width:140px;">
+            <strong style="font-size:13px; display:block;">${escHtml(it.name)}</strong>
+            <div class="row" style="margin-top:4px;">
+              <input type="number" min="0" step="10" value="${it.w}" class="inp inp-mono fxd-w" data-i="${i}" style="width:82px; min-height:34px; padding:4px 8px; font-size:12px;" />
+              <span class="mono" style="font-size:11px; color:var(--muted);">W c/u</span>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sq fxd-step" data-i="${i}" data-d="-1">−</button>
+            <span class="mono" style="min-width:28px; text-align:center; font-weight:900;">${it.qty}</span>
+            <button type="button" class="btn btn-sq fxd-step" data-i="${i}" data-d="1">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const sum = computeEventSummary(ev);
+      const bFx = sum.blocks.find(b => b.k === 'fx');
+      document.getElementById('fx-kpi-real').textContent = bFx.realA.toFixed(1) + ' A';
+      document.getElementById('fx-kpi-real-w').textContent = `${Math.round(bFx.realW)} W reales`;
+      document.getElementById('fx-kpi-peak').textContent = bFx.peakA.toFixed(1) + ' A';
+      document.getElementById('fx-kpi-peak-w').textContent = `${Math.round(bFx.peakW)} W pico`;
+      updateHeaderPill();
+    }
+
+    function renderTrifasicoModule() {
+      const ev = getActiveEvent(); if (!ev) return;
+      const sum = computeEventSummary(ev);
+      const isPeak = ev.tri.mode === 'peak';
+
+      document.querySelectorAll('#tri-mode-btns .seg-btn').forEach(b => {
+        b.classList.toggle('on-green', b.dataset.mode === ev.tri.mode && !isPeak);
+        b.classList.toggle('on-amber', b.dataset.mode === ev.tri.mode && isPeak);
+      });
+
+      document.getElementById('tri-assign-list').innerHTML = sum.blocks.map(b => {
+        const ph = ev.tri.assign[b.k] || 'R';
+        return `
+          <div class="subcard row-between">
+            <div>
+              <strong style="font-size:13px; display:block;">${b.name}</strong>
+              <span class="mono" style="font-size:11px; color:var(--emerald);">Real: ${b.realA.toFixed(1)} A (${Math.round(b.realW)} W)</span>
+              <span class="mono" style="font-size:11px; color:var(--muted);"> · Pico: ${b.peakA.toFixed(1)} A</span>
+            </div>
+            <select class="sel inp-mono inp-amber tri-ph-sel" data-k="${b.k}" style="width:108px;">
+              <option value="R" ${ph==='R'?'selected':''}>Fase R</option>
+              <option value="S" ${ph==='S'?'selected':''}>Fase S</option>
+              <option value="T" ${ph==='T'?'selected':''}>Fase T</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      const dR = isPeak ? sum.R_peak : sum.R_real;
+      const dS = isPeak ? sum.S_peak : sum.S_real;
+      const dT = isPeak ? sum.T_peak : sum.T_real;
+      const maxBar = Math.max(dR, dS, dT, 0.1);
+
+      document.getElementById('tri-r-txt').textContent = `${sum.R_real.toFixed(1)} A Real (Pico ${sum.R_peak.toFixed(1)} A)`;
+      document.getElementById('tri-s-txt').textContent = `${sum.S_real.toFixed(1)} A Real (Pico ${sum.S_peak.toFixed(1)} A)`;
+      document.getElementById('tri-t-txt').textContent = `${sum.T_real.toFixed(1)} A Real (Pico ${sum.T_peak.toFixed(1)} A)`;
+      document.getElementById('tri-r-bar').style.width = Math.min(100, (dR / maxBar) * 100) + '%';
+      document.getElementById('tri-s-bar').style.width = Math.min(100, (dS / maxBar) * 100) + '%';
+      document.getElementById('tri-t-bar').style.width = Math.min(100, (dT / maxBar) * 100) + '%';
+
+      const ub = document.getElementById('tri-unbal-badge');
+      ub.textContent = sum.unbal > 15 ? `⚠ Desbalanceo: ${sum.unbal}%` : `✓ Balanceado: ${sum.unbal}%`;
+      ub.className = 'badge ' + (sum.unbal > 15 ? 'b-red' : 'b-green');
+
+      document.getElementById('tri-kw').textContent = sum.totRealKw.toFixed(2) + ' kW';
+      document.getElementById('tri-kva').textContent = sum.totRealKva.toFixed(2) + ' kVA';
+      document.getElementById('tri-maxa').textContent = sum.maxRealA.toFixed(1) + ' A';
+      document.getElementById('tri-cab').textContent = sum.cable;
+      document.getElementById('tri-gen').textContent = sum.gen;
+      updateHeaderPill();
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 6: DEPÓSITO (PICKING LIST SOLO ÍTEMS > 0 + EXPORTACIÓN)
+    // -------------------------------------------------------------------------
+    function buildPickingGroups(ev) {
+      const groups = [];
+      const snd = [], cabs = [];
+      const mp = getMultiparInfo(ev);
+
+      ev.soundWays.forEach((w, i) => {
+        const m = calcSoundWay(w);
+        if (!m.enabled) return;
+        const cleanName = String(w.name).replace(/^\d+\)\s*/, '');
+        if (m.isActivo) {
+          snd.push({ id: `sa-${i}`, txt: `${w.boxQty}× ${cleanName} Activo (${w.boxType} ${w.driverSize} · ${w.boxWatts}W)` });
+          cabs.push({ id: `ca-${i}`, txt: `${cleanName}: ${m.xlrMain}× XLR de ${m.dist}m` });
+        } else {
+          snd.push({ id: `sp-a-${i}`, txt: `${m.ampsNeeded}× Potencia (${m.rawOutputs}ch · TRABAJA A ${fmtZ(m.zLoad)} · Entrega ${m.realDeliveryW}W @ ${fmtZ(m.zLoad)} · ${w.ampMode}) — ${cleanName}` });
+          snd.push({ id: `sp-b-${i}`, txt: `${w.boxQty}× Cajas ${w.boxType} ${w.driverSize} (${w.boxWatts}W · ${w.boxZ}Ω) — ${cleanName}` });
+          if (!(mp.active && (w.role === 'medios' || w.role === 'agudos'))) {
+            cabs.push({ id: `cp-${i}`, txt: `${m.cableCount}× Speakon ${m.cab.label} de ${m.dist}m (${m.totalMeters}m) — ${cleanName}` });
+          }
+        }
+      });
+
+      if (mp.active) {
+        cabs.unshift({ id: 'cp-mp4', txt: `${mp.count}× Multipar NL4 ${mp.cab.label} de ${mp.dist}m (${mp.totalMeters}m) — Medios (1+1−) + Agudos (2+2−)` });
+      }
+
+      (ev.reinforcements || []).forEach((r, i) => {
+        if (r.qty > 0) snd.push({ id: `rf-${i}`, txt: `${r.qty}× Refuerzo ${r.name} [${r.type.toUpperCase()}] (${r.watts}W · ${r.dist}m)` });
+      });
+      if (ev.console && ev.console.qty > 0) {
+        snd.push({ id: 'snd-con', txt: `${ev.console.qty}× Consola ${ev.console.model} (${ev.console.channels}ch · ${ev.console.watts}W)` });
+      }
+      if (snd.length) groups.push({ title: '🔊 SONIDO Y POTENCIAS', items: snd });
+      if (cabs.length) groups.push({ title: '🔌 CABLES DE AUDIO', items: cabs });
+
+      // Escenario / Bandas en Vivo
+      if (ev.liveMusic && ev.liveMusic.enabled) {
+        const lm = ev.liveMusic, lv = [];
+        if (lm.micDyn > 0) lv.push({ id: 'lm-dy', txt: `${lm.micDyn}× Micrófonos Dinámicos / Vocales` });
+        if (lm.micUhf > 0) lv.push({ id: 'lm-uh', txt: `${lm.micUhf}× Micrófonos Inalámbricos` });
+        if (lm.micCond > 0) lv.push({ id: 'lm-co', txt: `${lm.micCond}× Micrófonos Condensador` });
+        if (lm.micDrum > 0) lv.push({ id: 'lm-dr', txt: `${lm.micDrum}× Kit Batería` });
+        if (lm.standBoom > 0) lv.push({ id: 'lm-bm', txt: `${lm.standBoom}× Pies Jirafa` });
+        if (lm.standStraight > 0) lv.push({ id: 'lm-st', txt: `${lm.standStraight}× Pies Rectos` });
+        if (lm.standShort > 0) lv.push({ id: 'lm-sh', txt: `${lm.standShort}× Pies Cortos` });
+        if (lm.snakeQty > 0) lv.push({ id: 'lm-sn', txt: `${lm.snakeQty}× Pachera / Stagebox (${lm.snakeModel} · ${lm.snakeM}m)` });
+        if (lm.diPassive > 0) lv.push({ id: 'lm-dp', txt: `${lm.diPassive}× Cajas Directas (DI) Pasivas` });
+        if (lm.diActive > 0) lv.push({ id: 'lm-da', txt: `${lm.diActive}× Cajas Directas (DI) Activas` });
+        if (lm.xlrQty > 0) lv.push({ id: 'lm-xl', txt: `${lm.xlrQty}× Líneas Canon XLR (${lm.xlrM}m)` });
+        if (lm.plugQty > 0) lv.push({ id: 'lm-pl', txt: `${lm.plugQty}× Líneas Plug TS/TRS (${lm.plugM}m)` });
+        if (lv.length) groups.push({ title: '🎸 ESCENARIO / BANDAS EN VIVO', items: lv });
+      }
+
+      // Iluminación (Control + Splitters + Estándar + Personalizadas)
+      const l = ev.lights, lux = [];
+      if (l.ctrlMode === 'pc') lux.push({ id: 'dmx-c', txt: `Control PC: ${l.software} (${l.iface})` });
+      else if (l.consoleModel) lux.push({ id: 'dmx-c', txt: `Consola Física: ${l.consoleModel} (${l.consoleUniv} univ.)` });
+      if (l.splitterQty > 0) lux.push({ id: 'dmx-sp', txt: `${l.splitterQty}× Splitters DMX (${l.splitterOuts} salidas)` });
+      (l.fixtures || []).filter(f => f.qty > 0).forEach(f => lux.push({ id: `lx-${f.id}`, txt: `${f.qty}× ${f.name} (${f.w}W)` }));
+      (l.customLuminaires || []).filter(c => c.qty > 0).forEach((c, i) => lux.push({ id: `clx-${i}`, txt: `${c.qty}× ${c.name || 'Luminaria Personalizada'} (${c.w}W)` }));
+      if (lux.length) groups.push({ title: '💡 ILUMINACIÓN Y CONTROL DMX', items: lux });
+
+      // Trusses Rectos combinados + Circulares + Elevación + Rigging manual > 0
+      const tr = [];
+      (l.rectTrusses || []).filter(rt => rt.qty > 0).forEach((rt, i) => {
+        const m = (Number(rt.len) || 0) * (Number(rt.qty) || 0);
+        tr.push({ id: `rt-${i}`, txt: `Truss Recto ${rt.section}: ${rt.qty} tramos de ${rt.len}m (${m.toFixed(1)}m)` });
+      });
+      (l.circles || []).filter(c => c.qty > 0).forEach((c, i) => {
+        tr.push({ id: `tr-c-${i}`, txt: `${c.qty}× Truss Circular ${c.section} Ø ${c.diam}m (${c.arcs} tramos/círculo)` });
+      });
+      if (l.elevation.crankQty > 0) tr.push({ id: 'el-cr', txt: `${l.elevation.crankQty}× Torres Elevadoras a Manivela (${l.elevation.crankModel})` });
+      if (l.elevation.hoistQty > 0) tr.push({ id: 'el-ho', txt: `${l.elevation.hoistQty}× Aparejos Manuales / Malacates (${l.elevation.hoistCap})` });
+      if (l.elevation.motorQty > 0) tr.push({ id: 'el-mo', txt: `${l.elevation.motorQty}× Motores de Elevación (${l.elevation.motorCap})` });
+      if (l.rigging.bases > 0) tr.push({ id: 'rg-ba', txt: `${l.rigging.bases}× Bases de Piso / Patas` });
+      if (l.rigging.cubes > 0) tr.push({ id: 'rg-cu', txt: `${l.rigging.cubes}× Cubos / Esquineros` });
+      if (l.rigging.safetySlings > 0) tr.push({ id: 'rg-ss', txt: `${l.rigging.safetySlings}× Eslingas de Seguridad (acero)` });
+      if (l.rigging.loadSlings > 0) tr.push({ id: 'rg-ls', txt: `${l.rigging.loadSlings}× Fajas / Eslingas Textiles` });
+      if (l.rigging.shackles > 0) tr.push({ id: 'rg-sh', txt: `${l.rigging.shackles}× Grilletes` });
+      if (l.rigging.clamps > 0) tr.push({ id: 'rg-cl', txt: `${l.rigging.clamps}× Clamps / Ganchos` });
+      if (tr.length) groups.push({ title: '🏗️ TRUSSES, ELEVACIÓN & RIGGING', items: tr });
+
+      // Pantallas LED
+      const vid = (ev.screens || []).map((s, i) => {
+        const sm = calcScreenMetrics(s);
+        return { id: `vd-${i}`, txt: `${s.name} (${s.w}×${s.h}m · ${s.pitch} · ${s.cab}) → ${sm.m2.toFixed(1)}m² · ${sm.cabs} gab.${s.procModel?` · ${s.procModel}`:''}${s.bumpers>0?` · ${s.bumpers} Bumpers`:''}` };
+      });
+      if (vid.length) groups.push({ title: '📺 PANTALLAS LED', items: vid });
+
+      // FX & Deco
+      const fx = (ev.fxDeco || []).filter(x => x.qty > 0).map(x => ({ id: `fx-${x.id}`, txt: `${x.qty}× ${x.name}${x.w?` (${x.w}W)`:''}` }));
+      if (fx.length) groups.push({ title: '✨ FX & DECO', items: fx });
+
+      // Resumen Eléctrico Real
+      const sum = computeEventSummary(ev);
+      groups.push({
+        title: '⚡ RESUMEN ELÉCTRICO (OPERACIÓN REAL)',
+        items: [
+          { id: 'tri1', txt: `Fases (220V): R=${sum.R_real.toFixed(1)}A | S=${sum.S_real.toFixed(1)}A | T=${sum.T_real.toFixed(1)}A (Máx ${sum.maxRealA.toFixed(1)}A)` },
+          { id: 'tri2', txt: `Real: ${sum.totRealKw.toFixed(1)} kW (${sum.totRealKva.toFixed(1)} kVA) · Acometida ${ev.tri.dist}m ${sum.cable} · Generador ${sum.gen}` }
+        ]
+      });
+
+      if (ev.manualDep && ev.manualDep.length) {
+        groups.push({ title: '📌 ÍTEMS MANUALES', items: ev.manualDep.map((txt, i) => ({ id: `man-${i}`, txt, manIdx: i })) });
+      }
+      return groups;
+    }
+
+    function buildReportText(ev) {
+      let t = `*EVENTÚA · ORDEN DE DEPÓSITO*\n#EVENTOSSINLIMITES\n━━━━━━━━━━━━━━━━━━━━\n`;
+      t += `*Evento:* ${ev.name || 'Sin especificar'} [${ev.status}]\n*Fecha:* ${ev.date || '—'} | *Lugar:* ${ev.venue || '—'}\n\n`;
+      buildPickingGroups(ev).forEach(g => {
+        t += `*${g.title}*\n`;
+        g.items.forEach(it => { t += `${ev.checks[it.id] ? '✅' : '⬜'} ${it.txt}\n`; });
+        t += `\n`;
+      });
+      return t;
+    }
+
+    function updateWhatsAppHref() {
+      const ev = getActiveEvent(); if (!ev) return;
+      const wa = document.getElementById('btnWhatsapp');
+      if (wa) wa.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(buildReportText(ev));
+    }
+
+    function renderDepositoModule() {
+      const ev = getActiveEvent(); if (!ev) return;
+      document.getElementById('print-meta').textContent = `Evento: ${ev.name || '—'} | Fecha: ${ev.date || '—'} | Lugar: ${ev.venue || '—'} | Estado: ${ev.status}`;
+      const groups = buildPickingGroups(ev);
+      let tot = 0, done = 0;
+
+      document.getElementById('dep-groups').innerHTML = groups.map(g => `
+        <div class="card stack-sm">
+          <h3 class="h-sec" style="color:var(--amber); font-size:12px;">${g.title}</h3>
+          <div class="stack-sm">
+            ${g.items.map(it => {
+              tot++; const chk = !!ev.checks[it.id]; if (chk) done++;
+              return `
+                <div class="pick-item ${chk ? 'done' : ''}" data-pid="${it.id}">
+                  <div class="pick-box">${chk ? '✓' : ''}</div>
+                  <div class="pick-txt">${escHtml(it.txt)}</div>
+                  <span class="pick-tag">${chk ? 'CARGADO' : 'PEND.'}</span>
+                  ${it.manIdx !== undefined ? `<button type="button" class="btn btn-red btn-sm man-del no-print" data-mi="${it.manIdx}" style="min-height:30px; padding:2px 8px;">✕</button>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const pct = tot ? Math.round((done / tot) * 100) : 0;
+      document.getElementById('dep-pct').textContent = `${done} / ${tot} cargados (${pct}%)`;
+      document.getElementById('dep-bar').style.width = pct + '%';
+      updateWhatsAppHref();
+    }
+
+    function downloadStandaloneChecklist() {
+      const ev = getActiveEvent(); if (!ev) return;
+      const groups = buildPickingGroups(ev);
+      const safeFile = (ev.name || 'evento').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'evento';
+      const storageId = 'eventua_chk_v13_' + ev.id;
+      const payload = JSON.stringify({ evName: ev.name || 'Evento', evDate: ev.date || '—', evVenue: ev.venue || '—', groups, initialChecks: ev.checks });
+
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>Checklist · ${escHtml(ev.name)}</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:14px 12px 60px;background:#0b0e14;color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.4}.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}.card{background:#141923;border:1px solid #242c3d;border-radius:14px;padding:14px}.hdr{border-color:rgba(245,158,11,.55)}h1{margin:0;font-size:18px;color:#f59e0b}.meta{font-size:12px;color:#94a3b8;margin-top:4px}.bar-bg{height:14px;background:#0b0e14;border:1px solid #242c3d;border-radius:999px;overflow:hidden;margin-top:10px}.bar-fl{height:100%;background:#10b981;width:0%;transition:width .2s}.grp-t{margin:0 0 8px;font-size:12px;font-weight:900;color:#f59e0b;text-transform:uppercase}.item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;background:#0b0e14;border:1px solid #242c3d;margin-bottom:8px;cursor:pointer;min-height:54px}.item.done{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.55)}.box{width:28px;height:28px;border-radius:7px;border:2px solid #475569;background:#1c2333;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}.item.done .box{background:#10b981;border-color:#10b981;color:#000}.txt{flex:1;font-size:14px}.item.done .txt{text-decoration:line-through;color:#94a3b8}.tag{font-family:monospace;font-size:10px;font-weight:900;padding:4px 7px;border-radius:6px;background:#1c2333;color:#94a3b8}.item.done .tag{background:#10b981;color:#000}.btn{width:100%;min-height:48px;border-radius:12px;border:none;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}.btn-wa{background:#10b981;color:#000}.btn-cp{background:#1c2333;color:#fff;border:1px solid #242c3d;margin-top:8px}</style>
+</head><body><div class="wrap">
+<div class="card hdr"><h1>📦 CHECKLIST: ${escHtml(ev.name)}</h1><div class="meta">Fecha: ${escHtml(ev.date||'—')} · Lugar: ${escHtml(ev.venue||'—')}</div><div class="meta" id="prog-txt" style="color:#10b981;font-weight:800;margin-top:8px;">0 / 0 cargados</div><div class="bar-bg"><div class="bar-fl" id="prog-bar"></div></div></div>
+<div id="list"></div>
+<div class="card"><a class="btn btn-wa" id="send-wa" href="https://api.whatsapp.com/send?text=" target="_blank" rel="noopener">📲 Reenviar Estado por WhatsApp</a><button class="btn btn-cp" id="copy-txt" type="button">📋 Copiar Estado Actualizado</button></div>
+</div><script>(function(){const DATA=${payload},KEY=${JSON.stringify(storageId)};let checks=Object.assign({},DATA.initialChecks||{});try{const s=localStorage.getItem(KEY);if(s)checks=JSON.parse(s);}catch(e){}function save(){try{localStorage.setItem(KEY,JSON.stringify(checks));}catch(e){}}function makeTxt(){let t='*CHECKLIST DEPÓSITO · '+DATA.evName+'*\\nFecha: '+DATA.evDate+' | Lugar: '+DATA.evVenue+'\\n\\n';DATA.groups.forEach(g=>{t+='*'+g.title+'*\\n';g.items.forEach(it=>{t+=(checks[it.id]?'✅ ':'⬜ ')+it.txt+'\\n';});t+='\\n';});return t;}function render(){let tot=0,done=0;document.getElementById('list').innerHTML=DATA.groups.map(g=>'<div class="card" style="margin-bottom:12px;"><div class="grp-t">'+g.title+'</div>'+g.items.map(it=>{tot++;const ok=!!checks[it.id];if(ok)done++;return '<div class="item '+(ok?'done':'')+'" data-id="'+it.id+'"><div class="box">'+(ok?'✓':'')+'</div><div class="txt">'+it.txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><span class="tag">'+(ok?'CARGADO':'PEND.')+'</span></div>';}).join('')+'</div>').join('');const pct=tot?Math.round((done/tot)*100):0;document.getElementById('prog-txt').textContent=done+' / '+tot+' cargados ('+pct+'%)';document.getElementById('prog-bar').style.width=pct+'%';document.getElementById('send-wa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(makeTxt());}document.getElementById('list').addEventListener('click',e=>{const row=e.target.closest('.item');if(!row)return;checks[row.dataset.id]=!checks[row.dataset.id];save();render();});document.getElementById('copy-txt').addEventListener('click',()=>{const ta=document.createElement('textarea');ta.value=makeTxt();ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);document.getElementById('copy-txt').textContent='✓ ¡Copiado!';setTimeout(()=>{document.getElementById('copy-txt').textContent='📋 Copiar Estado Actualizado';},1600);});render();})();<\/script></body></html>`;
+
+      downloadBlob(htmlDoc, 'text/html;charset=utf-8', `checklist_${safeFile}.html`);
+      toast('Checklist Tildable descargado');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      if (tabId === 'trifasico') renderTrifasicoModule();
+      if (tabId === 'deposito') renderDepositoModule();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function hydrateEditor() {
+      const ev = getActiveEvent(); if (!ev) return;
+      document.getElementById('ed-name').value = ev.name || '';
+      document.getElementById('ed-date').value = ev.date || '';
+      document.getElementById('ed-venue').value = ev.venue || '';
+      document.getElementById('ed-status').value = ev.status || 'Borrador';
+
+      document.getElementById('con-model').value = ev.console.model || '';
+      document.getElementById('con-qty').value = ev.console.qty || 0;
+      document.getElementById('con-ch').value = ev.console.channels || 0;
+      document.getElementById('con-w').value = ev.console.watts || 0;
+
+      document.getElementById('chk-live-music').checked = !!ev.liveMusic.enabled;
+      document.getElementById('lm-body').style.display = ev.liveMusic.enabled ? 'flex' : 'none';
+      document.getElementById('lm-badge').textContent = ev.liveMusic.enabled ? 'ACTIVO' : 'DESACTIVADO';
+      document.getElementById('lm-badge').className = 'badge ' + (ev.liveMusic.enabled ? 'b-green' : 'b-gray');
+      document.querySelectorAll('.lm-num').forEach(el => { el.value = ev.liveMusic[el.dataset.k] || 0; });
+      document.querySelectorAll('.lm-str').forEach(el => { el.value = ev.liveMusic[el.dataset.k] || ''; });
+
+      document.getElementById('fac-sound').value = ev.tri.factors.sound;
+      document.getElementById('fac-lights').value = ev.tri.factors.lights;
+      document.getElementById('fac-video').value = ev.tri.factors.video;
+      document.getElementById('fac-fx').value = ev.tri.factors.fx;
+      document.getElementById('fac-pf').value = ev.tri.factors.pf;
+      document.getElementById('tri-dist').value = ev.tri.dist || 30;
+
+      renderSoundModule();
+      renderLightsModule();
+      renderScreensModule();
+      renderFxModule();
+      renderTrifasicoModule();
+      renderDepositoModule();
+    }
+
+    // -------------------------------------------------------------------------
+    // EVENT LISTENERS
+    // -------------------------------------------------------------------------
+    function bindAllEvents() {
+      // --- DASHBOARD ---
+      document.getElementById('dash-search').addEventListener('input', renderDashboard);
+      document.getElementById('dash-status-filter').addEventListener('change', renderDashboard);
+
+      const modNew = document.getElementById('modal-new-event');
+      document.getElementById('btn-new-event').addEventListener('click', () => {
+        document.getElementById('ne-name').value = '';
+        document.getElementById('ne-date').value = '';
+        document.getElementById('ne-venue').value = '';
+        document.getElementById('ne-status').value = 'Borrador';
+        modNew.classList.add('open');
+      });
+      document.getElementById('btn-ne-cancel').addEventListener('click', () => modNew.classList.remove('open'));
+      document.getElementById('btn-ne-create').addEventListener('click', () => {
+        const name = document.getElementById('ne-name').value.trim() || 'Evento Sin Nombre';
+        const ev = createEmptyEvent({
+          name,
+          date: document.getElementById('ne-date').value.trim(),
+          venue: document.getElementById('ne-venue').value.trim(),
+          status: document.getElementById('ne-status').value
+        });
+        db.events.unshift(ev); saveDB(false); modNew.classList.remove('open');
+        openEventEditor(ev.id); toast('Evento creado');
+      });
+
+      const modDel = document.getElementById('modal-del-event');
+      document.getElementById('dash-events-list').addEventListener('click', e => {
+        const openBtn = e.target.closest('.ev-open');
+        if (openBtn) return openEventEditor(openBtn.dataset.id);
+
+        const dupBtn = e.target.closest('.ev-dup');
+        if (dupBtn) {
+          const orig = db.events.find(x => x.id === dupBtn.dataset.id); if (!orig) return;
+          const copy = JSON.parse(JSON.stringify(orig));
+          copy.id = 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          copy.name = orig.name + ' (Copia)'; copy.updatedAt = Date.now();
+          db.events.unshift(copy); saveDB(false); renderDashboard(); toast('Evento duplicado');
+          return;
+        }
+
+        const delBtn = e.target.closest('.ev-del');
+        if (delBtn) {
+          const orig = db.events.find(x => x.id === delBtn.dataset.id); if (!orig) return;
+          pendingDeleteId = orig.id;
+          document.getElementById('del-ev-msg').textContent = `¿Seguro que querés eliminar "${orig.name}"? Esta acción no se puede deshacer.`;
+          modDel.classList.add('open');
+        }
+      });
+
+      document.getElementById('btn-del-cancel').addEventListener('click', () => { pendingDeleteId = null; modDel.classList.remove('open'); });
+      document.getElementById('btn-del-confirm').addEventListener('click', () => {
+        if (pendingDeleteId) { db.events = db.events.filter(x => x.id !== pendingDeleteId); saveDB(false); renderDashboard(); toast('Evento eliminado'); }
+        pendingDeleteId = null; modDel.classList.remove('open');
+      });
+
+      // Backup Global JSON
+      document.getElementById('btn-db-export').addEventListener('click', () => {
+        downloadBlob(JSON.stringify(db, null, 2), 'application/json', `eventua_backup_completo_${new Date().toISOString().slice(0,10)}.json`);
+        toast('Backup completo exportado');
+      });
+      const fileDbInp = document.getElementById('file-db-import');
+      document.getElementById('btn-db-import').addEventListener('click', () => fileDbInp.click());
+      fileDbInp.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && Array.isArray(parsed.events)) {
+              parsed.events.forEach(rawEv => {
+                const clean = normalizeEvent(rawEv);
+                const idx = db.events.findIndex(x => x.id === clean.id);
+                if (idx >= 0) db.events[idx] = clean; else db.events.unshift(clean);
+              });
+              saveDB(false); renderDashboard(); toast('Backup importado');
+            } else if (parsed && parsed.soundWays) {
+              const single = normalizeEvent(parsed);
+              single.id = 'ev_' + Date.now();
+              db.events.unshift(single); saveDB(false); renderDashboard(); toast('Evento importado');
+            } else { toast('Formato JSON no reconocido'); }
+          } catch (err) { toast('Archivo JSON inválido'); }
+        };
+        reader.readAsText(file); fileDbInp.value = '';
+      });
+
+      // --- EDITOR CABECERA Y RESET ---
+      document.getElementById('btn-back-dash').addEventListener('click', backToDashboard);
+      [['ed-name','name'],['ed-date','date'],['ed-venue','venue'],['ed-status','status']].forEach(([id, k]) => {
+        document.getElementById(id).addEventListener('input', e => {
+          const ev = getActiveEvent(); if (!ev) return;
+          ev[k] = e.target.value; saveDB(true); updateWhatsAppHref();
+        });
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      const modRst = document.getElementById('modal-reset-ev');
+      document.getElementById('btn-open-reset-ev').addEventListener('click', () => modRst.classList.add('open'));
+      document.getElementById('btn-rst-cancel').addEventListener('click', () => modRst.classList.remove('open'));
+      document.getElementById('btn-rst-confirm').addEventListener('click', () => {
+        const cur = getActiveEvent(); if (!cur) return;
+        const fresh = createEmptyEvent({ name: cur.name, date: cur.date, venue: cur.venue, status: cur.status });
+        fresh.id = cur.id;
+        const idx = db.events.findIndex(x => x.id === cur.id);
+        if (idx >= 0) db.events[idx] = fresh;
+        saveDB(true); modRst.classList.remove('open'); hydrateEditor(); toast('Evento reseteado');
+      });
+
+      // --- MÓDULO 1: SONIDO ---
+      [['con-model','model',false],['con-qty','qty',true],['con-ch','channels',true],['con-w','watts',true]].forEach(([id,k,isNum]) => {
+        document.getElementById(id).addEventListener('input', e => {
+          const ev = getActiveEvent();
+          ev.console[k] = isNum ? Math.max(0, Number(e.target.value)||0) : e.target.value;
+          saveDB(true); renderSoundModule();
+        });
+      });
+
+      const swList = document.getElementById('sound-ways-list');
+      swList.addEventListener('click', e => {
+        const tb = e.target.closest('.way-type-btn');
+        if (tb) { getActiveEvent().soundWays[tb.dataset.way].type = tb.dataset.val; saveDB(true); renderSoundModule(); }
+      });
+      swList.addEventListener('change', e => {
+        const el = e.target; if (!el.dataset.way) return;
+        const w = getActiveEvent().soundWays[el.dataset.way];
+        if (el.classList.contains('way-chk')) w[el.dataset.k] = el.checked;
+        else if (el.classList.contains('way-num')) w[el.dataset.k] = Math.max(1, Number(el.value) || 1);
+        else if (el.classList.contains('way-inp')) w[el.dataset.k] = el.value;
+        saveDB(true); renderSoundModule();
+      });
+
+      document.getElementById('chk-multipar').addEventListener('change', e => {
+        getActiveEvent().multiparMidHigh = e.target.checked; saveDB(true); renderSoundModule();
+      });
+
+      document.getElementById('reinforcements-list').addEventListener('change', e => {
+        const el = e.target; if (el.dataset.i === undefined) return;
+        const r = getActiveEvent().reinforcements[el.dataset.i];
+        r[el.dataset.k] = el.classList.contains('rf-num') ? Math.max(0, Number(el.value)||0) : el.value;
+        saveDB(true); renderSoundModule();
+      });
+
+      document.getElementById('chk-live-music').addEventListener('change', e => {
+        const ev = getActiveEvent(); ev.liveMusic.enabled = e.target.checked; saveDB(true);
+        document.getElementById('lm-body').style.display = ev.liveMusic.enabled ? 'flex' : 'none';
+        document.getElementById('lm-badge').textContent = ev.liveMusic.enabled ? 'ACTIVO' : 'DESACTIVADO';
+        document.getElementById('lm-badge').className = 'badge ' + (ev.liveMusic.enabled ? 'b-green' : 'b-gray');
+      });
+      document.querySelectorAll('.lm-num').forEach(el => {
+        el.addEventListener('input', () => { getActiveEvent().liveMusic[el.dataset.k] = Math.max(0, Number(el.value)||0); saveDB(true); });
+      });
+      document.querySelectorAll('.lm-str').forEach(el => {
+        el.addEventListener('input', () => { getActiveEvent().liveMusic[el.dataset.k] = el.value; saveDB(true); });
+      });
+
+      // --- MÓDULO 2: LUCES & TRUSS ---
+      document.querySelectorAll('#dmx-ctrl-btns .seg-btn').forEach(b => {
+        b.addEventListener('click', () => { getActiveEvent().lights.ctrlMode = b.dataset.mode; saveDB(true); renderLightsModule(); });
+      });
+      [['dmx-sw','software',false],['dmx-iface','iface',false],['dmx-con-mod','consoleModel',false],['dmx-con-univ','consoleUniv',true],['dmx-split-qty','splitterQty',true],['dmx-split-outs','splitterOuts',true]].forEach(([id,k,isNum]) => {
+        document.getElementById(id).addEventListener('input', e => {
+          getActiveEvent().lights[k] = isNum ? Math.max(0, Number(e.target.value)||0) : e.target.value;
+          saveDB(true);
+        });
+      });
+
+      const fixList = document.getElementById('fixtures-list');
+      fixList.addEventListener('click', e => {
+        const b = e.target.closest('.fix-step');
+        if (b) { const f = getActiveEvent().lights.fixtures[b.dataset.i]; f.qty = Math.max(0, f.qty + Number(b.dataset.d)); saveDB(true); renderLightsModule(); }
+      });
+      fixList.addEventListener('change', e => {
+        if (e.target.classList.contains('fix-w')) { getActiveEvent().lights.fixtures[e.target.dataset.i].w = Math.max(0, Number(e.target.value)||0); saveDB(true); renderLightsModule(); }
+      });
+
+      // Luminarias Personalizadas
+      document.getElementById('btn-add-custom-lux').addEventListener('click', () => {
+        getActiveEvent().lights.customLuminaires.push({ id: 'cl_' + Date.now(), name: '', w: 200, qty: 2 });
+        saveDB(true); renderLightsModule(); toast('Luminaria personalizada agregada');
+      });
+      const cLuxList = document.getElementById('custom-lux-list');
+      cLuxList.addEventListener('click', e => {
+        const del = e.target.closest('.clux-del');
+        if (del) { getActiveEvent().lights.customLuminaires.splice(Number(del.dataset.i), 1); saveDB(true); renderLightsModule(); }
+      });
+      cLuxList.addEventListener('input', e => {
+        const el = e.target; if (el.dataset.i === undefined) return;
+        const item = getActiveEvent().lights.customLuminaires[el.dataset.i];
+        item[el.dataset.k] = el.classList.contains('clux-num') ? Math.max(0, Number(el.value)||0) : el.value;
+        saveDB(true);
+        // Actualizar KPIs sin perder foco del input de texto
+        const s = computeEventSummary(getActiveEvent());
+        const bLux = s.blocks.find(b => b.k === 'lights');
+        document.getElementById('lux-kpi-qty').textContent = s.lightsQty;
+        document.getElementById('lux-kpi-real').textContent = bLux.realA.toFixed(1) + ' A';
+        document.getElementById('lux-kpi-peak').textContent = bLux.peakA.toFixed(1) + ' A';
+        document.getElementById('lux-tot-w-badge').textContent = `${s.lightsPeakW.toLocaleString('es-AR')} W Pico`;
+        updateHeaderPill();
+      });
+
+      // Trusses Rectos combinables
+      document.getElementById('btn-add-rect-truss').addEventListener('click', () => {
+        getActiveEvent().lights.rectTrusses.push({ id: 'rt_' + Date.now(), section: '30x30 cm', len: 2, qty: 2 });
+        saveDB(true); renderLightsModule(); toast('Truss recto agregado');
+      });
+      const rtList = document.getElementById('rect-truss-list');
+      rtList.addEventListener('click', e => {
+        const del = e.target.closest('.rt-del');
+        if (del) { getActiveEvent().lights.rectTrusses.splice(Number(del.dataset.i), 1); saveDB(true); renderLightsModule(); }
+      });
+      rtList.addEventListener('change', e => {
+        const el = e.target; if (el.dataset.i === undefined) return;
+        const rt = getActiveEvent().lights.rectTrusses[el.dataset.i];
+        rt[el.dataset.k] = el.classList.contains('rt-num') ? Math.max(0, Number(el.value)||0) : el.value;
+        saveDB(true); renderLightsModule();
+      });
+
+      // Trusses Circulares
+      document.getElementById('btn-add-circle').addEventListener('click', () => {
+        getActiveEvent().lights.circles.push({ section: '30x30 cm', diam: 3, arcs: 4, qty: 1 });
+        saveDB(true); renderLightsModule(); toast('Truss circular agregado');
+      });
+      const cList = document.getElementById('circles-list');
+      cList.addEventListener('click', e => {
+        const del = e.target.closest('.circ-del');
+        if (del) { getActiveEvent().lights.circles.splice(Number(del.dataset.i), 1); saveDB(true); renderLightsModule(); }
+      });
+      cList.addEventListener('change', e => {
+        const el = e.target; if (el.dataset.i === undefined) return;
+        const c = getActiveEvent().lights.circles[el.dataset.i];
+        c[el.dataset.k] = el.classList.contains('circ-num') ? Math.max(1, Number(el.value)||1) : el.value;
+        saveDB(true);
+      });
+
+      // Elevación y Rigging
+      [['el-crank-mod','crankModel',false],['el-crank-qty','crankQty',true],['el-hoist-cap','hoistCap',false],['el-hoist-qty','hoistQty',true],['el-motor-cap','motorCap',false],['el-motor-qty','motorQty',true]].forEach(([id,k,isNum]) => {
+        document.getElementById(id).addEventListener('input', e => {
+          getActiveEvent().lights.elevation[k] = isNum ? Math.max(0, Number(e.target.value)||0) : e.target.value;
+          saveDB(true);
+        });
+      });
+      document.querySelectorAll('.rig-inp').forEach(el => {
+        el.addEventListener('input', () => { getActiveEvent().lights.rigging[el.dataset.rk] = Math.max(0, Number(el.value)||0); saveDB(true); });
+      });
+
+      // --- MÓDULO 3: PANTALLAS LED ---
+      document.getElementById('btn-add-screen').addEventListener('click', () => {
+        getActiveEvent().screens.push({ id: 'sc'+Date.now(), name: 'Pantalla Lateral', pitch: 'P3.9', cab: '50x50', w: 2.0, h: 1.5, wattsPerCab: 160, procModel: 'Novastar', bumpers: 0 });
+        saveDB(true); renderScreensModule(); toast('Pantalla agregada');
+      });
+      const scList = document.getElementById('screens-list');
+      scList.addEventListener('click', e => {
+        const d = e.target.closest('.scr-del');
+        if (d) { getActiveEvent().screens.splice(Number(d.dataset.i), 1); saveDB(true); renderScreensModule(); }
+      });
+      scList.addEventListener('change', e => {
+        const el = e.target; if (el.dataset.i === undefined) return;
+        const s = getActiveEvent().screens[el.dataset.i];
+        s[el.dataset.k] = el.classList.contains('scr-num') ? Math.max(0, Number(el.value)||0) : el.value;
+        saveDB(true); renderScreensModule();
+      });
+
+      // --- MÓDULO 4: FX & DECO ---
+      const fxList = document.getElementById('fx-list');
+      fxList.addEventListener('click', e => {
+        const b = e.target.closest('.fxd-step');
+        if (b) { const it = getActiveEvent().fxDeco[b.dataset.i]; it.qty = Math.max(0, it.qty + Number(b.dataset.d)); saveDB(true); renderFxModule(); }
+      });
+      fxList.addEventListener('change', e => {
+        if (e.target.classList.contains('fxd-w')) { getActiveEvent().fxDeco[e.target.dataset.i].w = Math.max(0, Number(e.target.value)||0); saveDB(true); renderFxModule(); }
+      });
+      document.getElementById('btn-add-fx').addEventListener('click', () => {
+        const name = document.getElementById('new-fx-name').value.trim(); if (!name) return;
+        getActiveEvent().fxDeco.push({ id: 'fx'+Date.now(), name, qty: 1, w: Math.max(0, Number(document.getElementById('new-fx-w').value)||0) });
+        document.getElementById('new-fx-name').value = ''; saveDB(true); renderFxModule(); toast('Ítem FX/Deco agregado');
+      });
+
+      // --- MÓDULO 5: TRIFÁSICO ---
+      document.querySelectorAll('#tri-mode-btns .seg-btn').forEach(b => {
+        b.addEventListener('click', () => { getActiveEvent().tri.mode = b.dataset.mode; saveDB(true); renderTrifasicoModule(); });
+      });
+      [['fac-sound','sound'],['fac-lights','lights'],['fac-video','video'],['fac-fx','fx'],['fac-pf','pf']].forEach(([id,k]) => {
+        document.getElementById(id).addEventListener('input', e => {
+          getActiveEvent().tri.factors[k] = Math.min(1, Math.max(0.05, Number(e.target.value) || 0.3));
+          saveDB(true); renderTrifasicoModule();
+        });
+      });
+      document.getElementById('tri-assign-list').addEventListener('change', e => {
+        if (e.target.classList.contains('tri-ph-sel')) { getActiveEvent().tri.assign[e.target.dataset.k] = e.target.value; saveDB(true); renderTrifasicoModule(); }
+      });
+      document.getElementById('tri-dist').addEventListener('input', e => {
+        getActiveEvent().tri.dist = Math.max(5, Number(e.target.value)||30); saveDB(true); renderTrifasicoModule();
+      });
+      document.getElementById('btn-autobalance').addEventListener('click', () => {
+        const ev = getActiveEvent();
+        const sorted = computeEventSummary(ev).blocks.slice().sort((a, b) => b.realA - a.realA);
+        const loads = { R: 0, S: 0, T: 0 };
+        sorted.forEach(b => {
+          const minPh = Object.keys(loads).reduce((a, c) => loads[a] <= loads[c] ? a : c);
+          ev.tri.assign[b.k] = minPh; loads[minPh] += b.realA;
+        });
+        saveDB(true); renderTrifasicoModule(); toast('Fases auto-balanceadas');
+      });
+
+      // --- MÓDULO 6: DEPÓSITO ---
+      document.getElementById('btn-reset-checks').addEventListener('click', () => { getActiveEvent().checks = {}; saveDB(true); renderDepositoModule(); toast('Tildes reiniciados'); });
+      document.getElementById('btn-add-manual').addEventListener('click', () => {
+        const inp = document.getElementById('dep-manual-inp'); const v = inp.value.trim(); if (!v) return;
+        getActiveEvent().manualDep.push(v); inp.value = ''; saveDB(true); renderDepositoModule(); toast('Ítem agregado');
+      });
+      document.getElementById('dep-groups').addEventListener('click', e => {
+        const del = e.target.closest('.man-del');
+        if (del) { getActiveEvent().manualDep.splice(Number(del.dataset.mi), 1); saveDB(true); renderDepositoModule(); return; }
+        const row = e.target.closest('.pick-item');
+        if (row) { const ev = getActiveEvent(); ev.checks[row.dataset.pid] = !ev.checks[row.dataset.pid]; saveDB(true); renderDepositoModule(); }
+      });
+
+      document.getElementById('btnWhatsapp').addEventListener('click', () => {
+        updateWhatsAppHref();
+        copyTextSafe(buildReportText(getActiveEvent()), true);
+        toast('Abriendo WhatsApp (texto copiado)');
+      });
+      document.getElementById('btn-copy').addEventListener('click', () => copyTextSafe(buildReportText(getActiveEvent()), false));
+      document.getElementById('btn-dl-checklist').addEventListener('click', downloadStandaloneChecklist);
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+      document.getElementById('btn-export-single').addEventListener('click', () => {
+        const ev = getActiveEvent();
+        const safe = (ev.name || 'evento').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        downloadBlob(JSON.stringify(ev, null, 2), 'application/json', `eventua_${safe}.json`);
+        toast('Evento exportado (.json)');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+      bindAllEvents();
+      renderDashboard();
+    });
+  })();
+  </script>
+</body>
+</html>
